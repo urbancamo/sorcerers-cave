@@ -32,9 +32,9 @@ const BRIEF: Partial<Record<keyof typeof GLYPHS, string>> = {
   fullscreen: 'fill the browser window',
 };
 
-function IconButton({ id, label, active, onClick, disabled }: { id: keyof typeof GLYPHS; label: string; active: boolean; onClick: () => void; disabled?: boolean }) {
+function IconButton({ id, label, active, onClick, disabled, low }: { id: keyof typeof GLYPHS; label: string; active: boolean; onClick: () => void; disabled?: boolean; low?: boolean }) {
   return (
-    <button type="button" className={'scv-tb-btn' + (active ? ' on' : '')} aria-label={label} aria-pressed={active}
+    <button type="button" className={'scv-tb-btn' + (active ? ' on' : '') + (low ? ' low' : '')} aria-label={label} aria-pressed={active}
             title={disabled ? `${label} (not available in a fight)` : BRIEF[id] ? `${label} — ${BRIEF[id]}` : label} disabled={disabled} onClick={onClick}>
       {GLYPHS[id]}
     </button>
@@ -48,8 +48,11 @@ function FullscreenButton() {
   return <IconButton id="fullscreen" label={on ? 'Exit full screen' : 'Full screen'} active={on} onClick={toggle} />;
 }
 
+/** Below this many area cards left, the count and the card panel icon turn red. */
+export const DECK_LOW = 10;
+
 /** The thin title bar: left icons open the party list or the inventory, right icons the card panel, Settings, the bug report form and (test mode only) the test panel. */
-export function TitleBar({ left, right, testMode, testOpen, inFight, bugOpen, onLeft, onRight, onTest, onBug }: {
+export function TitleBar({ left, right, testMode, testOpen, inFight, bugOpen, deck, onLeft, onRight, onTest, onBug }: {
   left: LeftSlot;
   right: RightSlot;
   testMode: boolean;
@@ -58,9 +61,11 @@ export function TitleBar({ left, right, testMode, testOpen, inFight, bugOpen, on
   onLeft: (pressed: Exclude<LeftSlot, null>) => void;
   onRight: (pressed: Exclude<RightSlot, null>) => void;
   bugOpen?: boolean; // the bug report form is showing; like the test panel it sits outside the slots
+  deck?: { left: number; total: number }; // the area cards left in the pack, out of the whole pack
   onTest?: () => void;
   onBug?: () => void;
 }) {
+  const low = !!deck && deck.left < DECK_LOW;
   return (
     <header className="scv-titlebar">
       <div className="scv-tb-group">
@@ -69,7 +74,13 @@ export function TitleBar({ left, right, testMode, testOpen, inFight, bugOpen, on
       </div>
       <div className="scv-tb-title">SORCERER'S CAVE</div>
       <div className="scv-tb-group">
-        <IconButton id="card" label="Card panel" active={right === 'card'} onClick={() => onRight('card')} />
+        {deck && (
+          <span className={'scv-tb-deck' + (low ? ' low' : '')} data-testid="tb-deck" title={`${deck.left} of ${deck.total} area cards left in the pack`}
+                aria-label={`${deck.left} of ${deck.total} area cards left`}>
+            {deck.left}/{deck.total}
+          </span>
+        )}
+        <IconButton id="card" label="Card panel" active={right === 'card'} low={low} onClick={() => onRight('card')} />
         <IconButton id="settings" label="Settings" active={right === 'settings'} onClick={() => onRight('settings')} />
         <IconButton id="bug" label="Report a bug" active={!!bugOpen} onClick={() => onBug?.()} />
         <FullscreenButton />

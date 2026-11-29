@@ -2295,6 +2295,10 @@ button.scv-mod-more { cursor: pointer; font-family: var(--ui); background: trans
 .scv-tb-btn:hover{border-color:var(--brass);color:var(--parchment);}
 .scv-tb-btn.on{background:rgba(201,161,78,.16);border-color:var(--brass);color:var(--brass-bright);}
 .scv-tb-btn:focus-visible{outline:2px solid var(--brass-bright);outline-offset:1px;}
+/* The area cards left in the pack, beside the card panel icon; both turn Old Wound Red (its on-dark tint) when the pack runs low. */
+.scv-tb-deck{align-self:center;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;color:var(--stone);padding:0 2px;white-space:nowrap;}
+.scv-tb-deck.low,.scv-tb-btn.low{color:#e86b5c;}
+.scv-tb-btn.low{border-color:#a8443a;}
 .scv-ic{width:17px;height:17px;}
 .scv-ic-t{font:700 14px var(--display);line-height:17px;text-align:center;}
 .scv-slot{position:fixed;top:48px;z-index:6;width:283px;max-height:calc(100dvh - 130px);overflow-y:auto;

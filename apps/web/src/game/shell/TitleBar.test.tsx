@@ -10,6 +10,26 @@ const bar = (over = {}) => {
 };
 
 describe('TitleBar', () => {
+  it('shows the area cards left out of the whole pack, just before the card panel icon', () => {
+    bar({ deck: { left: 42, total: 60 } });
+    const count = screen.getByTestId('tb-deck');
+    expect(count).toHaveTextContent('42/60');
+    expect(count.nextElementSibling).toBe(screen.getByRole('button', { name: 'Card panel' }));
+    expect(count).not.toHaveClass('low');
+    expect(screen.getByRole('button', { name: 'Card panel' })).not.toHaveClass('low');
+  });
+
+  it('turns the count and the card panel icon red once fewer than 10 cards are left', () => {
+    bar({ deck: { left: 9, total: 60 } });
+    expect(screen.getByTestId('tb-deck')).toHaveClass('low');
+    expect(screen.getByRole('button', { name: 'Card panel' })).toHaveClass('low');
+  });
+
+  it('is not red at exactly 10 cards left', () => {
+    bar({ deck: { left: 10, total: 60 } });
+    expect(screen.getByTestId('tb-deck')).not.toHaveClass('low');
+  });
+
   it('shows the title and the party, inventory, card and settings icons', () => {
     bar();
     expect(screen.getByText("SORCERER'S CAVE")).toBeInTheDocument();

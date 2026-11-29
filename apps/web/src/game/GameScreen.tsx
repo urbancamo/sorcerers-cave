@@ -496,7 +496,7 @@ export default function GameScreen({ local = false, resume = false, onLocalExit,
             if (at >= 0) pick({ kind: 'area', index: at, name: area.name, file, rot });
           },
         }} />
-      <TitleBar left={fightVisible ? (fightListHidden ? null : leftSlot === 'inventory' ? 'inventory' : 'party') : leftSlot} right={rightSlot} testMode={!local && !!displayState.testMode} testOpen={testOpen} onTest={() => setTestOpen((o) => !o)} bugOpen={bugOpen} onBug={() => { if (!bugOpen) setBugShot(captureGameWindow()); setBugOpen((o) => !o); }}
+      <TitleBar deck={{ left: displayState.largePack.length - displayState.largeIdx, total: displayState.largePack.length }} left={fightVisible ? (fightListHidden ? null : leftSlot === 'inventory' ? 'inventory' : 'party') : leftSlot} right={rightSlot} testMode={!local && !!displayState.testMode} testOpen={testOpen} onTest={() => setTestOpen((o) => !o)} bugOpen={bugOpen} onBug={() => { if (!bugOpen) setBugShot(captureGameWindow()); setBugOpen((o) => !o); }}
                 // In a fight the list is always showing: Party returns to it, Inventory swaps it out and back.
                 onLeft={(p) => {
                   if (!fightVisible) { setLeftSlot((cur) => toggleLeft(cur, p)); return; }
