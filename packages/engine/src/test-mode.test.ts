@@ -118,6 +118,24 @@ describe("test-* action gating (SC-Test-1)", () => {
     expect(reduce(s, { type: "testClearOverrides" }).events).toEqual([{ type: "blocked" }]);
   });
 
+  // Sealed dead ends (docs/requirements/sealed-dead-ends): the tester can end exploration at once, so the web view seals the cave.
+  it("testEmptyPack sets aside every undrawn area card; moves into empty space then draw nothing; a second press is blocked", () => {
+    const s = newGame(1, [0], undefined, true);
+    const left = s.largePack.length - s.largeIdx;
+    const { state, events } = reduce(s, { type: "testEmptyPack" });
+    expect(events).toEqual([{ type: "testPackEmptied", discarded: left }]);
+    expect(state.largeIdx).toBe(state.largePack.length);
+    expect(state.largePack).toEqual(s.largePack);                       // the cards are set aside, not removed
+    const moved = reduce(state, { type: "move", dir: 1 });               // north of the Gateway: empty space, nothing to draw
+    expect(moved.state.areas).toHaveLength(state.areas.length);
+    expect(reduce(state, { type: "testEmptyPack" }).events).toEqual([{ type: "blocked" }]);
+  });
+
+  it("testEmptyPack is blocked outside Test Mode", () => {
+    const s = newGame(1, [0]);
+    expect(reduce(s, { type: "testEmptyPack" }).events).toEqual([{ type: "blocked" }]);
+  });
+
   it("testPlaceArea arms testNextArea and announces testAreaQueued on a test game", () => {
     // Kit-on (SC-Test-6): SPECIAL_WHIRLPOOL is a kit-only special — a kit-off game rejects it (see
     // the dedicated SC-Test-6 tests below), so this general arm/consume test needs the kit on.

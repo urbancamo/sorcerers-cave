@@ -75,6 +75,14 @@ describe("AdminApp gating", () => {
     expect(assign).toHaveBeenCalledWith("/");
   });
 
+  it("a suggested scenario code fills in the restore box", () => {
+    me = { roles: ["TEST"], username: "tess" };
+    render(<AdminApp />);
+    fireEvent.click(screen.getByRole("button", { name: "VOII" }));
+    expect(screen.getByLabelText("Scenario code")).toHaveValue("VOII");
+    expect(screen.getByRole("button", { name: "Restore" })).toBeEnabled();
+  });
+
   it("Quit Admin returns to the welcome page without signing out", () => {
     me = { roles: ["ANALYTICS"], username: "ann" };
     render(<AdminApp />);

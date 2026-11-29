@@ -85,10 +85,16 @@ const deadEndsOf = (cat: AssetCategory | undefined): DeadEndArt[] =>
  * entity ids, so the extra entries are inert; this keeps the merge unconditional and simple
  * (design §1.4). Extension cards carry `kitArt: true` for later kit-art-preference logic.
  */
-export function parseManifest(m: AssetManifest): { tiles: TileArt[]; cards: CardArt[]; deadEnds: DeadEndArt[] } {
+export function parseManifest(m: AssetManifest): { tiles: TileArt[]; cards: CardArt[]; deadEnds: DeadEndArt[]; sealedEnds: DeadEndArt[] } {
   const tiles: TileArt[] = [...tilesOf(m.categories["tiles"]), ...tilesOf(m.categories["tilesExtension"])];
   const cards: CardArt[] = [...cardsOf(m.categories["cards"]), ...cardsOf(m.categories["cardsExtension"], true)];
-  return { tiles, cards, deadEnds: deadEndsOf(m.categories["deadEnds"]) };
+  return { tiles, cards, deadEnds: deadEndsOf(m.categories["deadEnds"]), sealedEnds: deadEndsOf(m.categories["sealedEnds"]) };
+}
+
+/** The sealing card with a stone block on exactly these sides (all 15 combinations exist). Null when the manifest has none. */
+export function resolveSeal(exits: string, sealedEnds: DeadEndArt[]): DeadEndArt | null {
+  const want = normExits(exits);
+  return sealedEnds.find((d) => d.exits === want) ?? null;
 }
 
 /** The fog card with a stub on each of these sides. There is no card for three stubs (or none), so those get the plain fog card —
@@ -152,7 +158,7 @@ export function indexTilesById(tiles: TileArt[]): Map<string, TileArt> {
 }
 
 /** Fetch + parse the served manifest at runtime (browser). */
-export async function loadManifest(base: string = ASSET_BASE): Promise<{ tiles: TileArt[]; cards: CardArt[]; deadEnds: DeadEndArt[] }> {
+export async function loadManifest(base: string = ASSET_BASE): Promise<{ tiles: TileArt[]; cards: CardArt[]; deadEnds: DeadEndArt[]; sealedEnds: DeadEndArt[] }> {
   const res = await fetch(`${base}/manifest.json`);
   if (!res.ok) throw new Error(`manifest fetch failed: ${res.status}`);
   return parseManifest((await res.json()) as AssetManifest);

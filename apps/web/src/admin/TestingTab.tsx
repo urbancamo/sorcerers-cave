@@ -8,6 +8,12 @@ import { useReplayBundle } from './useReplayBundle';
 import { errorText } from './errorText';
 import { setTestGameHandoff } from '../game/testHandoff';
 
+// Saved Test Mode games worth forking for a given feature: clicking one fills in its code.
+const CANDIDATES: { code: string; note: string }[] = [
+  { code: 'VOII', note: 'Sealed dead ends: 43 tiles, 48 area cards left. Press Empty the pack in the test panel to watch the sealing.' },
+  { code: 'IFJR', note: 'Sealed dead ends: 61 tiles, pack already empty. Opens with the cave already sealed, no tremor.' },
+];
+
 // Opens the game screen on the given game. A full navigation, so GameScreen mounts fresh and reads the handoff.
 const openGame = (id: string) => { setTestGameHandoff(id); window.location.assign('/'); };
 
@@ -70,6 +76,14 @@ export function TestingTab() {
                  onChange={(e) => { setCode(e.target.value.toUpperCase().slice(0, 4)); setErr(null); }}
                  onKeyDown={(e) => { if (e.key === 'Enter') void restore(); }} />
         </div>
+        <ul className="scv-admin-candidates" data-testid="restore-candidates">
+          {CANDIDATES.map((c) => (
+            <li key={c.code}>
+              <button type="button" className="scv-ghost" onClick={() => { setCode(c.code); setErr(null); }}>{c.code}</button>
+              <span className="scv-admin-note">{c.note}</span>
+            </li>
+          ))}
+        </ul>
         {err && <p className="scv-resume-err" role="alert">{err}</p>}
         <button className="scv-primary" onClick={() => void restore()} disabled={busy || code.trim().length !== 4}>
           {busy ? 'Restoring…' : 'Restore'}

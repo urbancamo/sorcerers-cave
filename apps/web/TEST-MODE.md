@@ -75,6 +75,14 @@ Earthquake, a Quarrel, a Trap, ...), and the shuffled pack is not advanced. "Arm
 shows what is queued; "Clear all overrides" removes it. Arm it once the party is standing on the Bell Rope: entering a
 different area clears the strangers list, as it does for a queued chamber.
 
+## Sealing the cave: emptying the area pack (2026-11-29)
+
+**Empty the pack** sets aside every area card still in the pack ("Area pack: N left" shows how many), so there is
+nothing left to explore and the cave seals: once the party is exploring, the screen shudders and cracks, a sealing card
+is laid in every empty space an open doorway leads to, then the "The Cave Is Sealed" panel shows. It cannot be undone,
+and the button is disabled once the pack is empty. To see it on a large map, restore a scenario with many tiles first
+(below), then press it.
+
 ## Saving and restoring a scenario for a bug report (2026-09-11)
 
 Once you've scripted a scenario (queued an override, drawn a specific creature, forced a reaction,

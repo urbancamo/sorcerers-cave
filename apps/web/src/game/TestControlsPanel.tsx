@@ -340,6 +340,17 @@ export function TestControlsPanel({ state, dispatch, onSave, onRestart, open = t
         )}
       </div>
 
+      {/* Sealed dead ends: end exploration now, so the cave seals (the tremor plays once the party is exploring). Cannot be undone. */}
+      <div className="scv-tc-section">
+        <div className="scv-tc-row">
+          <span className="scv-tc-row-nm" data-testid="tc-pack-left">Area pack: {state.largePack.length - state.largeIdx} left</span>
+          <button type="button" disabled={state.largeIdx >= state.largePack.length} onClick={() => dispatch({ type: "testEmptyPack" })}
+                  title="Set aside every area card still in the pack, so exploration is over and the cave is sealed. Cannot be undone.">
+            Empty the pack
+          </button>
+        </div>
+      </div>
+
       <button type="button" className="scv-tc-clear" onClick={() => dispatch({ type: "testClearOverrides" })}>
         Clear all overrides
       </button>

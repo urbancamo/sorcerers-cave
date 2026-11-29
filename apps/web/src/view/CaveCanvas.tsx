@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SealingShow, type SealShowItem } from "./SealingShow";
+import type { Seal } from "./sealing";
 import type { CaveEngine } from "./ports";
 import type { GameState } from "@sorcerers-cave/engine";
-import { loadManifest, indexTilesById, resolveDeadEnd, type CardArt } from "../data/manifest";
+import { loadManifest, indexTilesById, resolveDeadEnd, resolveSeal, type CardArt } from "../data/manifest";
 import { boot, type ViewPartyMember } from "./cave3d";
 import type { Card, Area } from "./ports";
 import { viewParty } from "./viewParty";
@@ -35,7 +37,7 @@ export interface OtherPartyToken {
 
 export function CaveCanvas({ engine, state, canAct, color, onPartyClick, onSave, onLog, onQuit, code, otherParties, onReady, multiplayer, turnLabel, turnColor, shell }: { engine: CaveEngine; state: GameState; canAct?: boolean; color: PartyColor; onPartyClick?: () => void; onSave?: () => void; onLog?: () => void; onQuit?: () => void; code?: string; otherParties?: OtherPartyToken[]; onReady?: (api: CaveApi) => void; multiplayer?: boolean; turnLabel?: string; turnColor?: string; shell?: { left: string | null; right: string | null; onSelectCard: (card: Card | null, where: string, explicit: boolean) => void; onSelectMember: (member: ViewPartyMember) => void; onSelectArea?: (area: Area, file: string | null, rot: number) => void } }) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const ctrl = useRef<{ dispose(): void; refresh(canAct?: boolean): void; setParty(p: ReturnType<typeof viewParty>): void; setPicker?: CaveApi["setPicker"]; snapOnArrival?: CaveApi["snapOnArrival"]; peekTile?: CaveApi["peekTile"]; markerScreenPos?: CaveApi["markerScreenPos"]; setOtherParties?: (list: OtherPartyToken[]) => void; focusArea?: (a: { col: number; row: number; level: number }) => void; frameArea?: (a: { col: number; row: number; level: number }, instant?: boolean) => void } | null>(null);
+  const ctrl = useRef<{ dispose(): void; refresh(canAct?: boolean): void; laySeal?: (seal: Seal) => void; setParty(p: ReturnType<typeof viewParty>): void; setPicker?: CaveApi["setPicker"]; snapOnArrival?: CaveApi["snapOnArrival"]; peekTile?: CaveApi["peekTile"]; markerScreenPos?: CaveApi["markerScreenPos"]; setOtherParties?: (list: OtherPartyToken[]) => void; focusArea?: (a: { col: number; row: number; level: number }) => void; frameArea?: (a: { col: number; row: number; level: number }, instant?: boolean) => void } | null>(null);
   const cardsRef = useRef<CardArt[]>([]); // small-card art for resolving carried items in the roster
   const colorRef = useRef(color);
   colorRef.current = color;
@@ -45,13 +47,17 @@ export function CaveCanvas({ engine, state, canAct, color, onPartyClick, onSave,
   onQuitRef.current = onQuit;
   const shellRef = useRef(shell);
   shellRef.current = shell;
+  // The cave was just sealed (the last area card drawn): the seals wait for the tremor, which starts once the party is back to exploring
+  // with nothing else on screen (not over an encounter that the last card brought).
+  const [sealing, setSealing] = useState<SealShowItem[] | null>(null);
+  const sealReady = state.phase === "explore" && canAct !== false;
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
     let cancelled = false;
     void (async () => {
-      const { tiles, cards, deadEnds } = await loadManifest();
+      const { tiles, cards, deadEnds, sealedEnds } = await loadManifest();
       if (cancelled) return;
       cardsRef.current = cards;
       ctrl.current = await boot({
@@ -59,6 +65,8 @@ export function CaveCanvas({ engine, state, canAct, color, onPartyClick, onSave,
         engine,
         tiles: indexTilesById(tiles),
         deadEnd: (exits) => resolveDeadEnd(exits, deadEnds ?? [])?.file ?? null, // (mocked manifests may carry none)
+        sealed: (exits) => resolveSeal(exits, sealedEnds ?? [])?.file ?? null,
+        onSealing: (seals) => setSealing((cur) => [...(cur ?? []), ...seals]),
         party: viewParty(state, cards),
         tileAR: TILE_AR,
         partyColor: partyColorHex(colorRef.current),
@@ -97,5 +105,10 @@ export function CaveCanvas({ engine, state, canAct, color, onPartyClick, onSave,
     ctrl.current?.setOtherParties?.(otherParties ?? []);
   }, [otherParties]);
 
-  return <CaveHud mountRef={mountRef} onPartyClick={onPartyClick} onSave={onSave} onLog={onLog} code={code} turnLabel={turnLabel} turnColor={turnColor} curses={cursesInForce(state)} kitActive={!!state.variants?.extensionKit} testMode={!!state.testMode} shell={!!shell} leftSlot={shell?.left} rightSlot={shell?.right} />;
+  return (
+    <>
+      <CaveHud mountRef={mountRef} onPartyClick={onPartyClick} onSave={onSave} onLog={onLog} code={code} turnLabel={turnLabel} turnColor={turnColor} curses={cursesInForce(state)} kitActive={!!state.variants?.extensionKit} testMode={!!state.testMode} shell={!!shell} leftSlot={shell?.left} rightSlot={shell?.right} />
+      {sealing && sealReady && <SealingShow seals={sealing} onLay={(seal) => ctrl.current?.laySeal?.(seal)} onDone={() => setSealing(null)} />}
+    </>
+  );
 }

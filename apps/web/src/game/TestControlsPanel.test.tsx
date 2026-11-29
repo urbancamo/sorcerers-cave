@@ -17,6 +17,18 @@ const kitOnState = (over: Partial<GameState> = {}): GameState =>
   ({ ...newGame(1, [0], { extensionKit: true }, true), ...over });
 
 describe("TestControlsPanel", () => {
+  it("Empty the pack shows the area cards left and dispatches testEmptyPack; it is disabled once the pack is empty", () => {
+    const dispatch = vi.fn();
+    const s = testState();
+    const { unmount } = render(<TestControlsPanel state={s} dispatch={dispatch} />);
+    expect(screen.getByTestId("tc-pack-left")).toHaveTextContent(`Area pack: ${s.largePack.length - s.largeIdx} left`);
+    fireEvent.click(screen.getByRole("button", { name: "Empty the pack" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "testEmptyPack" });
+    unmount();
+    render(<TestControlsPanel state={{ ...s, largeIdx: s.largePack.length }} dispatch={dispatch} />);
+    expect(screen.getByRole("button", { name: "Empty the pack" })).toBeDisabled();
+  });
+
   it("renders nothing when state.testMode is not true", () => {
     render(<TestControlsPanel state={newGame(1, [0])} dispatch={() => {}} />);
     expect(screen.queryByTestId("test-controls")).toBeNull();
