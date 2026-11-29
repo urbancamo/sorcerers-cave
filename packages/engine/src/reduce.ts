@@ -2523,5 +2523,15 @@ function reduceCore(state: GameState, action: GameAction): { state: GameState; e
       delete next.testDiceQueue;
       return { state: next, events: [{ type: "testOverridesCleared" }] };
     }
+
+    case "testEmptyPack": {
+      // Set aside every undrawn area card (the index runs to the end of the pack; the cards stay in `largePack`, never drawn). Exploration
+      // is then over by the rules (nothingToDraw), and the web view seals the cave. Blocked when the pack is already empty.
+      if (!state.testMode || state.largeIdx >= state.largePack.length) return { state, events: [{ type: "blocked" }] };
+      const next = structuredClone(state);
+      const discarded = next.largePack.length - next.largeIdx;
+      next.largeIdx = next.largePack.length;
+      return { state: next, events: [{ type: "testPackEmptied", discarded }] };
+    }
   }
 }

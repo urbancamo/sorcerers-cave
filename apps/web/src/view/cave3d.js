@@ -7,6 +7,7 @@ import { carryRowHtml, escAttr } from './rosterCarry';
 import { stairAt } from '../data/stairPositions';
 import { keyOutsideAlpha } from './tileAlpha';
 import { showsFog, tileReplaced } from './missingTile';
+import { sealedSpaces, sealKey } from './sealing';
 import { MOUSE_MODE_EVENT, ZOOM_SPEED_EVENT, ZOOM_SPEED_VALUE, mouseButtonsFor, readMouseMode, readZoomSpeed } from './mouseMode';
 
 /* ============================================================
@@ -19,7 +20,7 @@ const TILE_W=4.3, LEVEL_GAP=5.2; let TILE_D;
 const DESTROYED_TINT=0x4a4036; // earthquake-collapsed tile: darkened rubble tone
 const DIRV={N:[0,-1],S:[0,1],E:[1,0],W:[-1,0]};
 
-let engine, startLevel, tiles, deadEndArt=()=>null, PARTY=[], partyColorHex, isMultiplayer=false;
+let engine, startLevel, tiles, deadEndArt=()=>null, sealArt=()=>null, onSealing=null, PARTY=[], partyColorHex, isMultiplayer=false;
 const lvlIndex=l=>l-startLevel;
 function worldPos(a){ return new THREE.Vector3(a.col*TILE_W, -lvlIndex(a.level)*LEVEL_GAP, a.row*TILE_D); }
 // Precise Locations (engine SC-10.5): offset toward the doorway a sub-location names, reusing the
@@ -141,7 +142,8 @@ function doorTexture(idx){
 const platformGroup=new THREE.Group(),tileGroup=new THREE.Group(),stairGroup=new THREE.Group(),
       fxGroup=new THREE.Group(),exitGroup=new THREE.Group(),contentGroup=new THREE.Group(),
       secretGroup=new THREE.Group(),otherGroup=new THREE.Group(), // otherGroup: other parties' tokens (multiplayer)
-      petrifiedGroup=new THREE.Group(); // members turned to stone, laid greyed-out on the party's tile
+      petrifiedGroup=new THREE.Group(), // members turned to stone, laid greyed-out on the party's tile
+      sealGroup=new THREE.Group(); // the sealing cards laid in empty spaces once the area pack is empty (sealing.ts)
 const tileMeshes=[]; const exitMarkers=[]; const spawnAnims=[]; const despawnAnims=[]; const stairDashes=[];
 const pendingTiles=new Set(); // coords whose mesh is mid-build (guards against duplicate laying)
 let lastStairSig=''; // last-rendered stair/secret-door topology (see reconcileTiles) — '' forces a rebuild
@@ -280,13 +282,15 @@ function updateIsolation(){
   contentGroup.children.forEach(applyFadeObj);
   otherGroup.children.forEach(applyFadeObj);
   petrifiedGroup.children.forEach(applyFadeObj);
+  sealGroup.children.forEach(applyFadeObj);
 }
 
 function rebuildPlatforms(){
   [...platformGroup.children].forEach(o=>{o.geometry?.dispose?.();platformGroup.remove(o);});
+  const laid=[...sealMeshes.values()].filter(Boolean).map(m=>m.userData.seal); // the sealing cards stand on the platform too
   const levels=[...new Set(engine.areas.map(a=>a.level))].sort((a,b)=>a-b);
   levels.forEach(lvl=>{
-    const ts=engine.areas.filter(a=>a.level===lvl);
+    const ts=[...engine.areas,...laid].filter(a=>a.level===lvl);
     let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;
     ts.forEach(a=>{const p=worldPos(a);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);});
     // size the platform to exactly cover the tile footprint, with the grid aligned one cell per tile
@@ -475,6 +479,58 @@ function despawnTileMesh(mesh){
    `canAct` (from CaveCanvas's own prop, undefined when the caller — replay/spectate/multiplayer
    — doesn't gate on it) mirrors refreshExitMarkers' own gate: an in-place tile swap only reveals
    once true, i.e. once any "Aftermath" notice explaining it has been dismissed. */
+/* ---- sealing cards (docs/requirements/sealed-dead-ends) ----
+   Once the area pack is empty every open doorway into empty space is sealed by a card in that space (sealing.ts). Seals present when the
+   view boots (a resumed or replayed game, a late arrival) are laid at once. Seals that appear while the game is watched (the last card was
+   just drawn) are HELD and reported through `onSealing`: the shell plays its tremor and lays them with `laySeal` during it.
+   A card back in the pack (a Spell) lifts them all. */
+const sealMeshes=new Map(); // sealKey -> mesh (null while its texture loads)
+const heldSeals=new Map();  // sealKey -> seal awaiting the tremor
+let lastDeckLeft=null;      // null until the first reconcile after boot
+async function buildSeal(seal, spawn){
+  const k=sealKey(seal), file=sealArt(seal.exits);
+  if(!file || sealMeshes.has(k)) return;
+  sealMeshes.set(k,null);
+  const tex=await loadFogTexture(file);
+  if(!sealMeshes.has(k) || sealMeshes.get(k)!==null || !tex) { if(sealMeshes.get(k)===null) sealMeshes.delete(k); return; } // lifted while loading
+  const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:true});
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(TILE_W,TILE_D),mat);
+  mesh.rotation.x=-Math.PI/2;
+  // Just above the tiles: a tile's corridor runs past its card into the next space, and the card's stone block must cap it, not hide under it.
+  const p=worldPos(seal); p.y+=0.01; mesh.position.copy(p); mesh.renderOrder=3;
+  mesh.userData.seal=seal; mesh.userData.lvl=seal.level;
+  regMat(mat); sealGroup.add(mesh); sealMeshes.set(k,mesh);
+  if(spawn){ mat.opacity=0; mesh.position.y=p.y+1.4; spawnAnims.push({mesh,p,t0:clock.elapsedTime}); }
+  rebuildPlatforms();
+}
+function disposeSeal(k){
+  const mesh=sealMeshes.get(k); sealMeshes.delete(k);
+  if(!mesh) return;
+  sealGroup.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); // (the texture is shared through fogCache)
+  const i=spawnAnims.findIndex(s=>s.mesh===mesh); if(i>=0) spawnAnims.splice(i,1);
+}
+/** Bring the seals in line with the engine; true when the scene changed. */
+function reconcileSeals(){
+  const deckLeft=engine.state().deckLeft;
+  const want=sealedSpaces(engine.areas, deckLeft), wanted=new Map(want.map(x=>[sealKey(x),x]));
+  const fresh=lastDeckLeft!==null && lastDeckLeft>0 && deckLeft===0; // the last card was drawn while we watched
+  lastDeckLeft=deckLeft;
+  let changed=false;
+  for(const [k,m] of [...sealMeshes]){ const w=wanted.get(k); if(!w || (m && m.userData.seal.exits!==w.exits)){ disposeSeal(k); changed=true; } }
+  for(const [k,w] of [...heldSeals]){ const now=wanted.get(k); if(!now) heldSeals.delete(k); else heldSeals.set(k,now); }
+  const add=want.filter(x=>!sealMeshes.has(sealKey(x)) && !heldSeals.has(sealKey(x)));
+  if(add.length && fresh && onSealing){
+    add.forEach(x=>heldSeals.set(sealKey(x),x));
+    onSealing(add.map(x=>({...x,file:sealArt(x.exits)})));
+  } else if(add.length){ add.forEach(x=>buildSeal(x,false)); changed=true; }
+  return changed;
+}
+/** Lay one held seal (the tremor has reached it). */
+function laySeal(seal){
+  const k=sealKey(seal); if(!heldSeals.has(k)) return;
+  const now=heldSeals.get(k); heldSeals.delete(k); buildSeal(now,true);
+}
+
 function reconcileTiles(canAct){
   const want=new Map(); engine.areas.forEach(a=>want.set(akey(a),a));
   let changed=false;
@@ -514,6 +570,7 @@ function reconcileTiles(canAct){
   // stair/door topology so those connectors and markers rebuild when it changes.
   const stairSig=engine.areas.map(a=>`${a.level},${a.col},${a.row},${a.down?1:0},${a.up?1:0},${a.secretDoor??'-'}`).join('|');
   if(stairSig!==lastStairSig){ lastStairSig=stairSig; changed=true; }
+  if(reconcileSeals()) changed=true;
   if(changed){ rebuildPlatforms(); rebuildStairs(); rebuildSecretDoors(); rebuildLevelButtons(); }
 }
 function refresh(canAct){
@@ -1253,9 +1310,9 @@ function onResize(){
   if(lastSnapArea && orbitBtn && !orbitBtn.classList.contains('active')) frameSnap(lastSnapArea);
 }
 
-export async function boot({ mount, engine: eng, tiles: tileMap, deadEnd, party: partyArr, tileAR, partyColor, onQuit, multiplayer, onSelectCard: selectCardCb, onSelectMember: selectMemberCb, onSelectArea: selectAreaCb }){
+export async function boot({ mount, engine: eng, tiles: tileMap, deadEnd, sealed, onSealing: sealingCb, party: partyArr, tileAR, partyColor, onQuit, multiplayer, onSelectCard: selectCardCb, onSelectMember: selectMemberCb, onSelectArea: selectAreaCb }){
   onSelectCard=selectCardCb||null; onSelectMember=selectMemberCb||null; onSelectArea=selectAreaCb||null;
-  engine=eng; startLevel=eng.startLevel; tiles=tileMap; deadEndArt=deadEnd||(()=>null); PARTY=partyArr; TILE_D=TILE_W/tileAR; partyColorHex=partyColor; isMultiplayer=!!multiplayer;
+  engine=eng; startLevel=eng.startLevel; tiles=tileMap; deadEndArt=deadEnd||(()=>null); sealArt=sealed||(()=>null); onSealing=sealingCb||null; PARTY=partyArr; TILE_D=TILE_W/tileAR; partyColorHex=partyColor; isMultiplayer=!!multiplayer;
 
   /* ---- renderer / scene / camera ---- */
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}) /* kept so a bug-report screenshot can read the cave */;
@@ -1272,14 +1329,14 @@ export async function boot({ mount, engine: eng, tiles: tileMap, deadEnd, party:
   applyMouseMode(readMouseMode()); addEventListener(MOUSE_MODE_EVENT,onMouseModeChange);
   applyZoomSpeed(readZoomSpeed()); addEventListener(ZOOM_SPEED_EVENT,onZoomSpeedChange);
   maxAniso=renderer.capabilities.getMaxAnisotropy();
-  scene.add(platformGroup,tileGroup,stairGroup,fxGroup,exitGroup,contentGroup,secretGroup,otherGroup,petrifiedGroup);
+  scene.add(platformGroup,tileGroup,stairGroup,fxGroup,exitGroup,contentGroup,secretGroup,otherGroup,petrifiedGroup,sealGroup);
 
   // reset accumulated scene state so a new game (boot re-runs after dispose) starts from a clean map
-  [platformGroup,tileGroup,stairGroup,fxGroup,exitGroup,contentGroup,secretGroup,otherGroup,petrifiedGroup].forEach(g=>{
+  [platformGroup,tileGroup,stairGroup,fxGroup,exitGroup,contentGroup,secretGroup,otherGroup,petrifiedGroup,sealGroup].forEach(g=>{
     for(let i=g.children.length-1;i>=0;i--){const o=g.children[i];o.traverse?.(x=>{x.geometry?.dispose?.();x.material?.dispose?.();});g.remove(o);}
   });
   tileMeshes.length=0;exitMarkers.length=0;spawnAnims.length=0;despawnAnims.length=0;stairDashes.length=0;contentMeshes.length=0;cardAnims.length=0;pendingTiles.clear();pendingRemaps.clear();lastStairSig='';
-  contentGroups.clear();
+  contentGroups.clear(); sealMeshes.clear(); heldSeals.clear(); lastDeckLeft=null;
   for(const k of Object.keys(levelBounds)) delete levelBounds[k];
   for(const k of Object.keys(isoAlpha)) delete isoAlpha[k];
   isoFocus=null;isoHinted=false;picker=null;homeOnArrival=false;lastPartyLevel=null;partyToken=null;selectRing=null;tokenMove=null;goal.active=false;
@@ -1322,6 +1379,7 @@ export async function boot({ mount, engine: eng, tiles: tileMap, deadEnd, party:
   });
   for(const a of engine.areas) await buildAreaMesh(a,false);
   engine.areas.forEach(a=>{ if(a.strangers.length||a.treasure.length) layContents(a,false); laySunkTreasure(a); });
+  reconcileSeals(); // seals already due are laid at once, with no tremor
   rebuildPlatforms();rebuildStairs();rebuildSecretDoors();rebuildLevelButtons();refreshExitMarkers();
   renderRoster();updateHUD();selectCurrent();
   // default to an overhead 'snap to tile' view of the start tile, North up the screen
@@ -1351,5 +1409,5 @@ export async function boot({ mount, engine: eng, tiles: tileMap, deadEnd, party:
     const r=renderer.domElement.getBoundingClientRect();
     return { x:r.left+(v.x+1)/2*r.width, y:r.top+(1-v.y)/2*r.height };
   }
-  return { dispose, refresh, setParty, setOtherParties, focusArea, frameArea, setPicker, peekTile, markerScreenPos, snapOnArrival:()=>{homeOnArrival=true;} };
+  return { dispose, refresh, setParty, setOtherParties, focusArea, frameArea, setPicker, peekTile, markerScreenPos, laySeal, snapOnArrival:()=>{homeOnArrival=true;} };
 }

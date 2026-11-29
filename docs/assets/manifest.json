@@ -2234,6 +2234,104 @@
           "exits": "NESW"
         }
       ]
+    },
+    "sealedEnds": {
+      "dir": "dead-ends",
+      "source": "sealed",
+      "description": "Sealing cards (Peter Vodden, docs/requirements/sealed-dead-ends), LANDSCAPE like the area tiles: laid by the view in each empty space next to an open doorway once the area pack is empty, with a stone block on each side that faces such a doorway. `exits` (canonical N,E,S,W order) names those sides; all 15 combinations are present. Visual only: the engine already refuses a move into empty space when there is nothing left to draw.",
+      "count": 15,
+      "items": [
+        {
+          "file": "DEAD-N-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "N"
+        },
+        {
+          "file": "DEAD-E-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "E"
+        },
+        {
+          "file": "DEAD-S-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "S"
+        },
+        {
+          "file": "DEAD-W-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "W"
+        },
+        {
+          "file": "DEAD-NE-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "NE"
+        },
+        {
+          "file": "DEAD-NS-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "NS"
+        },
+        {
+          "file": "DEAD-NW-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "NW"
+        },
+        {
+          "file": "DEAD-SE-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "ES"
+        },
+        {
+          "file": "DEAD-WE-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "EW"
+        },
+        {
+          "file": "DEAD-WS-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "SW"
+        },
+        {
+          "file": "DEAD-NES-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "NES"
+        },
+        {
+          "file": "DEAD-NEW-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "NEW"
+        },
+        {
+          "file": "DEAD-NWS-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "NSW"
+        },
+        {
+          "file": "DEAD-EWS-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "ESW"
+        },
+        {
+          "file": "DEAD-NEWS-SEALED.jpg",
+          "w": 1728,
+          "h": 1210,
+          "exits": "NESW"
+        }
+      ]
     }
   }
 }

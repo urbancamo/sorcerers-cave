@@ -789,6 +789,40 @@
   color: var(--stone);
   animation: scv-feat-fade 0.6s ease-out 1.9s both;
 }
+/* The sealing of the cave (view/SealingShow.tsx): each sealing card in the centre, briefly, as it is laid on the map; then the closing panel. */
+/* The cave seals: cracks spread across the screen while it shudders, then fade (QUAKE_MS in SealingShow.tsx). */
+.scv-seal-quake { position: fixed; inset: 0; z-index: 60; cursor: pointer; animation: scv-quake-fade ease-in both; }
+.scv-seal-quake svg { width: 100%; height: 100%; display: block; }
+.scv-seal-quake g { animation: scv-crack-draw 900ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.scv-seal-quake path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+                       stroke-dasharray: 1; stroke-dashoffset: inherit; }
+.scv-crack-shadow { stroke: rgba(0, 0, 0, 0.8); stroke-width: 10; }
+.scv-crack-rock { stroke: #1a1512; stroke-width: 5; }
+.scv-crack-glow { stroke: #e8a050; stroke-width: 1.8; filter: drop-shadow(0 0 4px rgba(232, 107, 60, 0.9)); }
+@keyframes scv-crack-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes scv-quake-fade { 0% { opacity: 1; background: rgba(0, 0, 0, 0); } 12% { background: rgba(40, 20, 10, 0.25); }
+                            70% { opacity: 1; background: rgba(0, 0, 0, 0.1); } 100% { opacity: 0; } }
+body.scv-quake .scv-shell { animation: scv-quake-shake 700ms linear 2; }
+@keyframes scv-quake-shake {
+  0%, 100% { transform: none; } 10% { transform: translate(-5px, 3px) rotate(-0.2deg); } 20% { transform: translate(6px, -2px); }
+  30% { transform: translate(-4px, -4px) rotate(0.15deg); } 40% { transform: translate(5px, 4px); } 50% { transform: translate(-3px, 2px); }
+  60% { transform: translate(3px, -3px) rotate(-0.1deg); } 70% { transform: translate(-2px, 1px); } 80% { transform: translate(2px, 1px); } 90% { transform: translate(-1px, 0); }
+}
+.scv-sealed-panel { max-width: min(92vw, 480px); border-color: #a8443a; box-shadow: 0 0 0 1px rgba(168, 68, 58, 0.35), 0 0 60px -10px rgba(168, 68, 58, 0.5), 0 24px 60px -20px rgba(0, 0, 0, 0.85); }
+.scv-sealed-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(20px, 4.6vw, 28px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--brass-bright);
+  text-shadow: 0 0 22px rgba(168, 68, 58, 0.6);
+}
+.scv-sealed-text { margin: 0; font-family: var(--body); font-size: 17px; line-height: 1.45; text-align: center; color: var(--parchment); }
+.scv-sealed-last { font-style: italic; color: var(--stone); }
+@media (prefers-reduced-motion: reduce) { .scv-seal-quake g { animation: none; stroke-dashoffset: 0; } body.scv-quake .scv-shell { animation: none; } }
 @keyframes scv-feat-enter { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes scv-feat-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes scv-feat-pulse { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.06); } }
@@ -2841,3 +2875,9 @@ body:has(.scv-titlebar) .scv-fs-corner,body:has(.scv-replay-transport) .scv-fs-c
 .scv-slot .scv-hb-pop.up { top: auto; bottom: 8px; }
 /* the base mobile rule makes the popover fixed, which a panel with backdrop-filter would still contain: keep it inside the panel there too */
 @media (max-width: 640px) { .scv-slot .scv-hb-pop { position: absolute; left: 8px; right: 8px; top: 40px; bottom: auto; max-height: none; } }
+
+/* Admin Testing tab: suggested scenario codes under Restore a scenario. */
+.scv-admin-candidates { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.scv-admin-candidates li { display: flex; align-items: baseline; gap: 10px; }
+.scv-admin-candidates .scv-ghost { flex: none; font-family: var(--mono); letter-spacing: 0.1em; padding: 4px 10px; }
+.scv-admin-candidates .scv-admin-note { margin: 0; }

@@ -132,6 +132,7 @@ function encodeAction(a: GameAction): string {
     case "testForceAllDice": return `TESTFORCEALLDICE ${a.value}`;
     case "testForceDice": return `TESTFORCEDICE ${a.values.join(",")}`;
     case "testClearOverrides": return "TESTCLEAROVERRIDES";
+    case "testEmptyPack": return "TESTEMPTYPACK";
   }
 }
 

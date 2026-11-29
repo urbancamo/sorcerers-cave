@@ -108,7 +108,9 @@ export type GameAction =
   // A queue of raw d6 values, consumed one per `rollDieForState` call in order (a fight round rolls two dice). Used by the tutorial
   // (tutorial.ts) so its scripted fights come out as written; never legal outside Test Mode.
   | { type: "testForceDice"; values: number[] }
-  | { type: "testClearOverrides" };
+  | { type: "testClearOverrides" }
+  // Discard every area card still in the pack, so exploration is over and the cave seals (the web view's sealed dead ends). Test Mode only.
+  | { type: "testEmptyPack" };
 
 // What happened — the reducer is the only producer; the UI never infers game facts.
 // Encounter-resolution and fight events arrive with combat (Milestone C-2).
@@ -420,4 +422,5 @@ export type GameEvent =
   | { type: "testDieQueued"; value: number }
   | { type: "testAllDiceQueued"; value: number }
   | { type: "testDiceQueued"; values: number[] }
-  | { type: "testOverridesCleared" };
+  | { type: "testOverridesCleared" }
+  | { type: "testPackEmptied"; discarded: number }; // testEmptyPack: how many undrawn area cards were set aside

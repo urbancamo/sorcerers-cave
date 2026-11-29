@@ -170,6 +170,7 @@ function eventNoticesUntagged(events: GameEvent[]): Notice[] {
       case "testAllDiceQueued":
       case "testDiceQueued":
       case "testOverridesCleared":
+      case "testPackEmptied": // the cave's sealing tremor and panel say it
         break;
       case "strangerEquipped":
         out.push({ text: `The ${name(e.creatureId)} snatches up the ${treasureName(e.artifact)}!`, tone: "bad" });

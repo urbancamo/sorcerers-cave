@@ -1,4 +1,5 @@
 import type { CaveEngine, Card, Area } from "./ports";
+import type { Seal } from "./sealing";
 import type { TileArt } from "../data/manifest";
 import type { Award } from "../game/awards";
 
@@ -32,6 +33,10 @@ export interface BootOptions {
   engine: CaveEngine;
   tiles: Map<string, TileArt>;
   deadEnd?: (exits: string) => string | null; // the fog dead-end card's image URL for a face-down area with stubs on these sides
+  sealed?: (exits: string) => string | null; // the sealing card's image URL with a stone block on these sides (sealing.ts)
+  /** Seals that appeared while the game was watched (the last area card was just drawn), held back so the shell can show them one by one
+   *  and lay each with `laySeal`. Deepest level first. Without this option they are laid at once. */
+  onSealing?: (seals: (Seal & { file: string | null })[]) => void;
   party: ViewPartyMember[];
   tileAR: number;
   partyColor?: string; // marker colour (hex)
@@ -53,4 +58,5 @@ export function boot(opts: BootOptions): Promise<{
   snapOnArrival(): void; // the next time the party moves, frame its new tile as the Home button does
   setPicker(opts: { destinations: { idx: number; col: number; row: number; level: number }[]; onPick: (idx: number) => void; prompt?: string } | null): void;
   peekTile(a: { col: number; row: number; level: number }): void;
+  laySeal(seal: Seal): void; // lay one seal held for the tremor
 }>;

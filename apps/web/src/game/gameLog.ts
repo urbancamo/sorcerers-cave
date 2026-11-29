@@ -277,6 +277,7 @@ export function describeEvent(e: GameEvent, state?: GameState | null): string {
     case "testAllDiceQueued": return `test mode: all die rolls forced to ${e.value} until end of turn`;
     case "testDiceQueued": return `test mode: next die rolls forced to ${e.values.join(", ")}`;
     case "testOverridesCleared": return "test mode: overrides cleared";
+    case "testPackEmptied": return `test mode: area pack emptied (${e.discarded} cards set aside)`;
     default: return (e as { type: string }).type;
   }
 }
@@ -627,6 +628,7 @@ export function eventCode(e: GameEvent): string | null {
     case "testAllDiceQueued": return `TST AD ${e.value}`;
     case "testDiceQueued": return `TST DQ ${e.values.join("")}`;
     case "testOverridesCleared": return "TST X";
+    case "testPackEmptied": return "TST P";
     default: return (e as { type: string }).type.slice(0, 3).toUpperCase();
   }
 }
