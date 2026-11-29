@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { reduce } from "./reduce";
 import { newGame } from "./setup";
+import { makeState } from "./testkit";
+import { playRevisedFight } from "./headless";
 import { legalActions } from "./selectors";
 import { driveStrangers } from "./strangerDriver";
 import { matchModifiers } from "./revisedRound";
@@ -27,40 +29,36 @@ const STEPS: GameAction[] = [
 
 const C_SPECTRE = 9;
 
-describe("a failed retreat in a standoff", () => {
-  const standoff = (): GameState => {
+// Since GitHub #137 the Spectre is no standoff: it slays the strongest member in every round the party cannot face it, and the party is asked
+// before each such round (fight on, or retreat). The QOPN lesson still holds: a retreat into a dead end must never leave the party stuck.
+describe("a failed retreat against an unfightable Spectre (QOPN)", () => {
+  const paused = (): GameState => {
     let s: GameState = { ...newGame(1792934533360, Array(12).fill(7), undefined, true), variants: { combatRevision: true, forcedRedraw: true, sorcererTeleport: true, trapRules: true } };
     for (const a of STEPS) s = reduce(s, a).state;
-    return s;
+    return driveStrangers(s).state;
   };
+  const living = (g: GameState) => g.party.filter((m) => m.status === 0).length;
 
-  it("fights another round, so another of the party falls, and then lets it try again", () => {
-    const s = standoff();
-    expect(s.fight?.rev?.standoff).toBe(true);
-    const living = (g: GameState) => g.party.filter((m) => m.status === 0).length;
-    const before = legalActions(s).filter((a) => a.type === "retreat");
-    expect(before.length).toBeGreaterThan(1);
-    const dead = before.find((a) => reduce(s, a).events.some((e) => e.type === "deadEnd"));
-    expect(dead, "this seed has a dead-end doorway to try").toBeDefined();
-    const r = reduce(s, dead!);
-    expect(r.state.fight?.pending).toMatchObject({ by: "strangers", kind: "deploy" });   // the round is under way: the strangers draw up their line
-    const done = driveStrangers(r.state);                                                   // (the driver answers for them, as the server does)
-    expect(r.events.map((e) => e.type)).toContain("deadEnd");
-    expect(done.applied.flatMap((a) => a.events).map((e) => e.type)).toContain("spectreSlew");
-    r.state = done.state;
-    expect(living(r.state)).toBe(living(s) - 1);
-    expect(r.state.phase).toBe("fight");                                                    // back on the combat screen
-    expect(legalActions(r.state).filter((a) => a.type === "retreat").length).toBeGreaterThan(0);
-    expect(r.state.fight?.retreatBlocked).toBeFalsy();
+  it("is no standoff: the party is asked before the next round, and may retreat", () => {
+    const s = paused();
+    expect(s.fight?.rev?.standoff).toBeFalsy();
+    expect(s.fight?.pending).toEqual({ by: "party", kind: "redeploy" });
+    expect(legalActions(s).filter((a) => a.type === "retreat").length).toBeGreaterThan(1);
   });
 
-  it("still locks retreat after a failed attempt in an ordinary fight (a round must be fought)", () => {
-    let s = standoff();
-    s = structuredClone(s);
-    delete s.fight!.rev!.standoff;
+  it("after a retreat into a dead end, fights the round (another falls) and then lets the party try again", () => {
+    const s = paused();
     const dead = legalActions(s).find((a) => a.type === "retreat" && reduce(s, a).events.some((e) => e.type === "deadEnd"));
-    expect(dead).toBeDefined();
-    expect(reduce(s, dead!).state.fight?.retreatBlocked).toBe(true);
+    expect(dead, "this seed has a dead-end doorway to try").toBeDefined();
+    let r = reduce(s, dead!);
+    expect(r.state.fight?.retreatBlocked).toBe(true);
+    expect(legalActions(r.state).some((a) => a.type === "retreat")).toBe(false);          // a round must be fought first
+    let g = driveStrangers(r.state).state;
+    if (g.fight?.pending?.by === "party") g = driveStrangers(reduce(g, { type: "redeploy", moves: [] }).state).state;   // fight on
+    expect(living(g)).toBe(living(s) - 1);                                                   // the Spectre slew the strongest again
+    expect(g.phase).toBe("fight");
+    expect(g.fight?.retreatBlocked).toBeFalsy();
+    expect(legalActions(g).some((a) => a.type === "retreat")).toBe(true);
   });
 });
 
@@ -75,12 +73,12 @@ describe("the Magic Shield note", () => {
 
 // DLFW bug report: after a one-way fall (Chasm) neither withdraw nor retreat is allowed, so a standoff left the party with no action.
 // Option B: with no exit, the standoff ends the fight; the strangers stay in the chamber and the party moves on by an ordinary move.
+// A real standoff is a Magic Shield bearer holding off a Spectre (SC-EXT-40); an unfightable Spectre is no standoff (GitHub #137).
 describe("a standoff after a one-way fall", () => {
+  const SHIELD = 20;
   const fallStandoff = (): GameState => {
-    let s: GameState = { ...newGame(1792934533360, Array(12).fill(7), undefined, true), variants: { combatRevision: true, forcedRedraw: true, sorcererTeleport: true, trapRules: true } };
-    for (const a of STEPS.slice(0, -1)) s = reduce(s, a).state;
-    s = { ...structuredClone(s), fellThroughTrap: true };
-    return reduce(s, STEPS[STEPS.length - 1]!).state;
+    const s = makeState({ phase: "encounter", strangers: [C_SPECTRE], treasures: [], fellThroughTrap: true, party: [{ creatureId: 5, status: 0, dragonKills: 0, treasure: [SHIELD], borne: [SHIELD] }], variants: { combatRevision: true }, seed: 5 });
+    return playRevisedFight(reduce(s, { type: "attack" }).state).state;
   };
 
   it("ends the fight, leaves the strangers in the chamber, and lets the party move on", () => {
@@ -95,5 +93,20 @@ describe("a standoff after a one-way fall", () => {
   it("keeps the party's gear and marks the chamber hostile", () => {
     const s = fallStandoff();
     expect(s.hostileAreas ?? []).toContain(s.partyArea);
+    expect(s.party[0]!.treasure).toContain(SHIELD);
+  });
+
+  it("a party with no magic that falls in on a Spectre is asked before every round, and cannot escape it", () => {
+    let s = makeState({ phase: "encounter", strangers: [C_SPECTRE], treasures: [], fellThroughTrap: true, party: [5, 6, 7].map((c) => ({ creatureId: c, status: 0, dragonKills: 0, treasure: [] })), variants: { combatRevision: true }, seed: 5 });
+    s = driveStrangers(reduce(s, { type: "attack" }).state).state;
+    let asked = 0;
+    while (s.fight && asked < 10) {
+      expect(s.fight.pending).toEqual({ by: "party", kind: "redeploy" });
+      expect(legalActions(s).some((a) => a.type === "retreat")).toBe(false);   // no way back up a fall
+      asked++;
+      s = driveStrangers(reduce(s, { type: "redeploy", moves: [] }).state).state;
+    }
+    expect(asked).toBe(2);                 // round 1 slew one; rounds 2 and 3 each asked first, then slew
+    expect(s.phase).toBe("gameOver");
   });
 });

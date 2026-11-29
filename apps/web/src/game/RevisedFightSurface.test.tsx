@@ -553,6 +553,19 @@ describe("RevisedFightSurface", () => {
     expect(dispatch).toHaveBeenCalledWith({ type: "chooseCasualty", idx: 1 });
   });
 
+  // GitHub #137: a Spectre nobody can face slays the strongest every round; before each such round the party is warned, and may retreat.
+  it("warns, before a round, that a Spectre nobody can face will slay the strongest, and offers the retreat", () => {
+    const dispatch = vi.fn();
+    const s = attacking([9]);                          // a Man, a Woman and a Dwarf: round 1 the Spectre slays the strongest, then they are asked
+    expect(s.fight?.pending).toEqual({ by: "party", kind: "redeploy" });
+    s.areas[s.partyArea]!.card = 15 | 16;
+    render(<RevisedFightSurface state={s} dispatch={dispatch} cards={cards} />);
+    expect(screen.getByTestId("rev-doomed")).toHaveTextContent("Nobody here can face the Spectre: if you fight on, it slays your strongest creature this round. Retreat to escape it.");
+    expect(screen.queryByTestId("rev-standoff")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Roll the Round/ }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "redeploy", moves: [] });
+  });
+
   it("a standoff is announced, with the retreats on offer", () => {
     const dispatch = vi.fn();
     const s = attacking([OGRE]);

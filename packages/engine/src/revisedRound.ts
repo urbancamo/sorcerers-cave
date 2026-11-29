@@ -574,7 +574,10 @@ export function advance(state: GameState): GameEvent[] {
           // A round from the second on in which the party has had nothing to decide (every creature is already in a match) would be
           // fought on the spot, with no chance to retreat first. Pause on an empty redeploy: fight on, or retreat.
           const retreatOpen = !state.fellThroughTrap && !fight.retreatBlocked && !fight.ghouls && !fight.statue?.noRetreat;   // there is no retreat from the Ghouls
-          if (fight.round >= 2 && !rev.partyActed && retreatOpen && livingParty(state).length > 0 && rev.matches.length > 0) {
+          // A Spectre or Demon nobody can face kills the strongest member this round (GitHub #137): always pause first, even with no match on
+          // the board and no way out, so each death is the party's own choice to stay (or, where it may, to retreat) and is seen to happen.
+          const doomed = unfightableMagicOnly(state).length > 0;
+          if (fight.round >= 2 && !rev.partyActed && livingParty(state).length > 0 && ((retreatOpen && rev.matches.length > 0) || doomed)) {
             rev.partyActed = true;
             fight.pending = { by: "party", kind: "redeploy" };
             return events;
@@ -688,13 +691,18 @@ function fightMatches(state: GameState): GameEvent[] {
   return events;
 }
 
+/** The unengaged magic-only foes (Spectre, Demon) that no living member can face: each round one of them slays the strongest member. */
+export function unfightableMagicOnly(state: GameState): number[] {
+  const engaged = inMatch(revOf(state), "strangers");
+  const party = livingParty(state);
+  return livingStrangers(state).filter((s) => isMagicOnly(state, s) && !engaged.has(s) && !party.some((p) => canPair(state, p, s)));
+}
+
 /** An unfightable, unengaged magic-only foe (a Spectre or Demon the party has no magic to face) slays the party's strongest member. */
 function idleMagicOnlyKills(state: GameState): GameEvent[] {
   const rev = revOf(state);
-  const engaged = inMatch(rev, "strangers");
-  const idle = livingStrangers(state).filter((s) => isMagicOnly(state, s) && !engaged.has(s));
   const party = livingParty(state);
-  const unfightable = idle.filter((s) => !party.some((p) => canPair(state, p, s)));
+  const unfightable = unfightableMagicOnly(state);
   if (unfightable.length === 0) return [];
   let strongest = party[0]!;
   for (const p of party) if (frontStrength(state.party[p]!, state) > frontStrength(state.party[strongest]!, state)) strongest = p;
@@ -755,6 +763,10 @@ function wrapUp(state: GameState): GameEvent[] {
 /** Peter's Q2 test: a match that can still be decided, or two sides each with an unengaged creature (so a match can be made), or an
  *  unengaged creature that has a place in a stalemated match. */
 function canContinue(state: GameState): boolean {
+  // §Spectre: "in ANY round of a fight in which a party does not have any magical power to pit against a spectre, the strongest creature
+  // in the party must be matched against the spectre, and is automatically slain". A foe like that is no standoff: the fight goes on, and
+  // it kills again next round, until the party retreats or falls (GitHub #137, game QMWU).
+  if (unfightableMagicOnly(state).length > 0) return true;
   const rev = revOf(state), pB = partyRollBonus(state), sB = enemyRollBonus(state);
   const stalemated: RevMatch[] = [];
   for (const m of rev.matches) {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type R
 import { UnusedGearNote } from "./UnusedGearNote";
 // ALL_CREATURES/ALL_TREASURES (SC-EXT-29): a kit id or a Ghoul can stand in any fight.
 import {
-  ALL_CREATURES, ALL_TREASURES, isCaster, legalActions, fightView, freeOf, matchStrength, partyContribution, matchModifiers, legalMoves, legalPairs, deployViolation, engageViolation, engageMovesViolation, redeployViolation,
+  ALL_CREATURES, ALL_TREASURES, isCaster, legalActions, fightView, freeOf, matchStrength, partyContribution, matchModifiers, legalMoves, legalPairs, deployViolation, engageViolation, engageMovesViolation, redeployViolation, unfightableMagicOnly,
   type GameState, type GameAction, type UnitView, type MatchChip,
 } from "@sorcerers-cave/engine";
 import type { CardArt } from "../data/manifest";
@@ -488,6 +488,14 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
       {deciding && <p className="scv-fight-reason scv-fight-deciding" role="status">The strangers are deciding…</p>}
       {forcedDeploy && <p className="scv-fight-reason scv-fight-deciding" role="status">The strangers are drawing up their line…</p>}
       {autoPairs && !introDue && <p className="scv-fight-reason scv-fight-deciding" role="status">The Ghouls close in — each of your creatures faces one…</p>}
+      {mine?.kind === "redeploy" && !rev.standoff && unfightableMagicOnly(state).length > 0 && (
+        <p className="scv-fight-reason" data-testid="rev-doomed">
+          {(() => {
+            const foe = ALL_CREATURES[state.strangers[unfightableMagicOnly(state)[0]!]!]!.name;
+            return `Nobody here can face the ${foe}: if you fight on, it slays your strongest creature this round.${retreats.length ? " Retreat to escape it." : ""}`;
+          })()}
+        </p>
+      )}
       {rev.standoff && (
         <p className="scv-fight-reason" data-testid="rev-standoff">
           A stalemate: no match can be decided any more. Retreat{retreats.length ? "" : " — if a way is open"}.

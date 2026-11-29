@@ -155,11 +155,26 @@ describe("the revised round engine: whole fights, headless", () => {
     expect(won).toBeGreaterThan(20);
   });
 
-  it("an unfightable Spectre slays the party's strongest once, then nobody can continue: a standoff, and the party may leave", () => {
+  // §Spectre: "in ANY round ... the strongest creature in the party ... is automatically slain" (GitHub #137): not a standoff after the first.
+  it("an unfightable Spectre slays the party's strongest every round, so a party that stays is wiped out", () => {
     const p = playRevisedFight(reduce(encounter([MAN, WOMAN], [SPECTRE], { seed: 3 }), { type: "attack" }).state);
-    expect(p.end).toBe("standoff");
-    expect(p.events.filter((e) => e.type === "spectreSlew")).toHaveLength(1);
-    expect(p.state.party.filter((m) => m.status === 3)).toHaveLength(1);
+    expect(p.end).not.toBe("standoff");
+    expect(p.events.some((e) => e.type === "fightStandoff")).toBe(false);
+    expect(p.events.filter((e) => e.type === "spectreSlew")).toHaveLength(2);
+    expect(p.state.party.every((m) => m.status === 3)).toBe(true);
+  });
+
+  it("a Spectre fighting beside others never leaves a magic-less party in a standoff (game QMWU)", () => {
+    // In QMWU the Spectre backed an Ogre; once the Ogre fell it stood alone, unfightable, and the fight was wrongly called a standoff.
+    let slew = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const p = playRevisedFight(reduce(encounter([HERO, WOMAN, OGRE, WOMAN], [SPECTRE, OGRE, MAN], { seed }), { type: "attack" }).state);
+      expect(p.events.some((e) => e.type === "fightStandoff"), `seed ${seed}`).toBe(false);
+      const spectreLeft = p.state.strangers.includes(SPECTRE), alive = p.state.party.some((m) => m.status === 0 || m.status === 1);
+      expect(spectreLeft && alive, `seed ${seed}: the party outlasted an unfightable Spectre`).toBe(false);
+      if (spectreLeft) slew += p.events.filter((e) => e.type === "spectreSlew").length;
+    }
+    expect(slew).toBeGreaterThan(0); // and in the seeds where it was left alone, it did the killing
   });
 
   it("a caster can face the Spectre", () => {
