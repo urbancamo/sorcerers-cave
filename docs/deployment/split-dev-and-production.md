@@ -58,7 +58,7 @@ spending caps, and the story prompt (the built-in default; dev's edited versions
 4. **An administrator on production:**
    `npx convex run admin:seedUser '{"username":"<name>","password":"<password>","roles":["SYSTEM"]}' --prod`
    (the password lands in your shell history; change it after signing in).
-5. **Cut over:** `vercel --prod`. Every player starts afresh: no old scores, saved games or sign-ins. Check that the live bundle names
+5. **Cut over:** merge `dev` into `main`, then `pnpm release 0.9.0` (the first tagged release; see [`releasing.md`](releasing.md)), instead of a bare `vercel --prod`. Every player starts afresh: no old scores, saved games or sign-ins. Check that the live bundle names
    the prod deployment:
    ```bash
    curl -s https://sorcerers-cave.vercel.app/ | grep -o 'assets/[^"]*\.js' | head -1
@@ -78,7 +78,7 @@ Rollback, if the cut-over goes wrong: put the old dev key back on Production and
 |---|---|
 | try a change locally | `npx convex dev` and the local front end (dev backend) |
 | put a change on the dev site | merge it into `dev` and push |
-| release | merge `dev` (or the branch) into `main`, then `vercel --prod` |
+| release | merge `dev` into `main`, then `pnpm release minor` (or `patch`): see [`releasing.md`](releasing.md) |
 | change a production setting | `npx convex env set NAME value --prod` |
 | look at production data | `npx convex data <table> --prod` |
 

@@ -157,7 +157,7 @@ export default defineSchema({
     expected: v.optional(v.string()),
     category: v.union(v.literal("rules"), v.literal("display"), v.literal("crash"), v.literal("other")),
     contact: v.optional(v.string()),
-    client: v.object({ userAgent: v.string(), viewport: v.string(), build: v.string() }),
+    client: v.object({ userAgent: v.string(), viewport: v.string(), build: v.string(), version: v.optional(v.string()), env: v.optional(v.string()) }),
     // The game-window screenshot the player chose to attach (Convex file storage); linked from the issue body.
     screenshotId: v.optional(v.id("_storage")),
     // pending: waiting for (or retrying) the GitHub call; created: issue exists; failed: gave up.

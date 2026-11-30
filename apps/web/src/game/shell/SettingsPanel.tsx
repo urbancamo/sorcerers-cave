@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { activeCurses, scoreGame, type GameState } from '@sorcerers-cave/engine';
+import { versionLabel } from '../../appVersion';
 import { readMouseMode, readZoomSpeed, writeMouseMode, writeZoomSpeed, type MouseMode, type ZoomSpeed } from '../../view/mouseMode';
 
 const T_IDOL = 18; // the Idol is worth a d6 rolled only at the end of the game, so it must not be revealed mid-game
@@ -37,6 +38,7 @@ export function SettingsPanel({ state, code, kitActive, onLog, verbose, onVerbos
     ['Score so far', idol ? `${score} + Idol` : String(score)],
     ['Deck', `${state.largePack.length - state.largeIdx} / ${state.largePack.length}`],
     ['Curses', curses > 0 ? String(curses) : 'Uncursed'],
+    ['Version', versionLabel()],
   ];
   return (
     <aside className="scv-slot scv-slot-right scv-settings" aria-label="Settings">

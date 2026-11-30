@@ -61,6 +61,16 @@ describe('bugReport.submit', () => {
     expect(await jobs(t)).toHaveLength(1);
   });
 
+  test('keeps the version and a known environment; an unknown environment is stored as unknown', async () => {
+    const t = convexTest(schema, modules);
+    const { as } = await asUser(t);
+    await as.mutation(api.bugReport.submit, report({ client: { ...CLIENT, version: '0.1.0', env: 'dev' } }));
+    await as.mutation(api.bugReport.submit, report({ client: { ...CLIENT, env: 'staging' } }));
+    const [a, b] = await rows(t);
+    expect(a!.client).toMatchObject({ version: '0.1.0', env: 'dev' });
+    expect(b!.client.env).toBe('unknown');
+  });
+
   test('accepts a report with no game', async () => {
     const t = convexTest(schema, modules);
     const { as } = await asUser(t);

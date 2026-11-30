@@ -33,6 +33,23 @@ describe('buildLabels', () => {
   test('adds test-mode only for a Test Mode game', () => {
     expect(buildLabels('rules', true)).toEqual(['bug-report', 'category:rules', 'test-mode']);
   });
+  test('adds the environment the report came from, when the client sent one', () => {
+    expect(buildLabels('display', false, 'dev')).toEqual(['bug-report', 'category:display', 'env:dev']);
+  });
+});
+
+describe('buildBody — version and environment', () => {
+  test('lists the release version and environment beside the build', () => {
+    const body = buildBody(input({ client: { userAgent: 'UA', viewport: '1x1', build: 'abc1234', version: '0.1.0', env: 'production' } }));
+    expect(body).toContain('| Version | v0.1.0 |');
+    expect(body).toContain('| Environment | production |');
+    expect(body).toContain('| Build | abc1234 |');
+  });
+  test('says n/a for a report from an older client that sent neither', () => {
+    const body = buildBody(input());
+    expect(body).toContain('| Version | n/a |');
+    expect(body).toContain('| Environment | n/a |');
+  });
 });
 
 describe('neutralise', () => {

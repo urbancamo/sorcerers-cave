@@ -13,6 +13,7 @@ describe('SettingsPanel', () => {
     expect(text).toContain('Extension kit');
     expect(text).toContain('14');
     expect(text).toContain('88 / 90');
+    expect(text).toMatch(/Versionv\d+\.\d+\.\d+ \(\w+\)/);
   });
 });
 

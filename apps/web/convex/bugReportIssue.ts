@@ -13,7 +13,7 @@ export interface IssueInput {
   expected?: string;
   category: Category;
   testMode: boolean;
-  client: { userAgent: string; viewport: string; build: string };
+  client: { userAgent: string; viewport: string; build: string; version?: string; env?: string };
   // Read from the stored game on the server, never from the client.
   game: { code?: string | null; status: string; level: number; turn: number; x: number; y: number; color?: string | null; variants?: Record<string, unknown> } | null;
   log: unknown;
@@ -38,8 +38,11 @@ export function buildTitle(description: string, testMode: boolean): string {
   return `${testMode ? '[test-mode] ' : ''}[bug-report] ${neutralise(first)}`;
 }
 
-export function buildLabels(category: Category, testMode: boolean): string[] {
-  return ['bug-report', `category:${category}`, ...(testMode ? ['test-mode'] : [])];
+/** Where the report was filed from (the client's build): the live site, the dev site, or a local build. */
+export const ENVS = ['production', 'dev', 'local'] as const;
+
+export function buildLabels(category: Category, testMode: boolean, env?: string): string[] {
+  return ['bug-report', `category:${category}`, ...(testMode ? ['test-mode'] : []), ...(env ? [`env:${env}`] : [])];
 }
 
 export function buildBody(input: IssueInput): string {
@@ -55,6 +58,8 @@ export function buildBody(input: IssueInput): string {
     ['Party colour', game?.color ?? 'n/a'],
     ['Variants', variants || 'none'],
     ['Test mode', input.testMode ? 'yes' : 'no'],
+    ['Version', client.version ? `v${client.version}` : 'n/a'],
+    ['Environment', client.env ?? 'n/a'],
     ['Build', client.build],
     ['Browser', client.userAgent],
     ['Viewport', client.viewport],

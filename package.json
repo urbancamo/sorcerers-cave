@@ -10,7 +10,8 @@
     "dev": "turbo dev",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "test": "turbo test"
+    "test": "turbo test",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "turbo": "^2.9.18",

@@ -3,6 +3,7 @@ import { useMutation } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
+import { APP_ENV, APP_VERSION, BUILD_ID } from '../appVersion';
 import { HelpButton } from '../manual/HelpButton';
 
 type Category = 'rules' | 'display' | 'crash' | 'other';
@@ -70,7 +71,9 @@ export function BugReportModal({ gameId, screenshot = null, onClose }: { gameId:
         client: {
           userAgent: navigator.userAgent.slice(0, 400),
           viewport: `${window.innerWidth}x${window.innerHeight}`,
-          build: String(import.meta.env.VITE_BUILD_ID ?? 'dev'),
+          build: BUILD_ID,
+          version: APP_VERSION,
+          env: APP_ENV,
         },
       });
       setSent(res);

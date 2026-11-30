@@ -6,7 +6,7 @@ import { ConvexError, v } from 'convex/values';
 import { getAuthUserId } from '@convex-dev/auth/server';
 import { unpackCoord, type GameState } from '@sorcerers-cave/engine';
 import { gameLog } from './game';
-import { buildBody, buildLabels, buildTitle, retryDelayMs, type Category, type IssueInput } from './bugReportIssue';
+import { ENVS, buildBody, buildLabels, buildTitle, retryDelayMs, type Category, type IssueInput } from './bugReportIssue';
 
 // In-game bug reports (spec .agent-os/specs/2026-11-09-bug-report-tool). `submit` stores the report and
 // schedules `createIssue`, which files it as a GitHub issue. The report is saved before GitHub is
@@ -54,7 +54,7 @@ export const submit = mutation({
     expected: v.optional(v.string()),
     category: categoryValidator,
     contact: v.optional(v.string()),
-    client: v.object({ userAgent: v.string(), viewport: v.string(), build: v.string() }),
+    client: v.object({ userAgent: v.string(), viewport: v.string(), build: v.string(), version: v.optional(v.string()), env: v.optional(v.string()) }),
     screenshotId: v.optional(v.id('_storage')),
   },
   handler: async (ctx, args) => {
@@ -67,6 +67,9 @@ export const submit = mutation({
       userAgent: text(args.client.userAgent, 'Browser', 0, 400) ?? '',
       viewport: text(args.client.viewport, 'Viewport', 0, 30) ?? '',
       build: text(args.client.build, 'Build', 0, 40) ?? '',
+      // Sent by clients from the release-versioning change on; older bundles leave them out.
+      version: text(args.client.version, 'Version', 0, 20) || undefined,
+      env: args.client.env === undefined ? undefined : (ENVS as readonly string[]).includes(args.client.env) ? args.client.env : 'unknown',
     };
 
     // Only an image of a sane size is kept (the type is the upload's Content-Type header, which the client always sets). Anything else is deleted and the report goes ahead without it
@@ -182,7 +185,7 @@ export const createIssue = internalAction({
           'User-Agent': 'sorcerers-cave-bug-reporter',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ title: buildTitle(report.description, report.testMode), body: buildBody(input), labels: buildLabels(report.category as Category, report.testMode) }),
+        body: JSON.stringify({ title: buildTitle(report.description, report.testMode), body: buildBody(input), labels: buildLabels(report.category as Category, report.testMode, report.client.env) }),
       });
       status = res.status;
       const payload = await res.json().catch(() => ({}));
