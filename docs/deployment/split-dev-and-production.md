@@ -1,7 +1,7 @@
 # Environments: production and dev
 
-Status: **being set up, 2026-11-29.** The Convex side is done; the steps marked *to do* below remain. Until the cut-over the live
-site still runs on the dev backend.
+Status: **in place since 2026-11-30**, when v0.9.0 moved the live site onto the production backend. The setup checklist is kept
+below for reference.
 
 ## The two environments
 
@@ -38,12 +38,12 @@ branches do not, so production still changes only with `vercel --prod`.
 | `SITE_URL` | `https://sorcerers-cave.vercel.app` |
 | `FORCED_REDRAW_ENABLED`, `REVISED_COMBAT_ENABLED`, `SORCERER_TELEPORT_ENABLED`, `TRAP_RULES_ENABLED` | `1`, as on dev |
 | `GITHUB_ISSUES_TOKEN` | the same token as dev (bug reports file GitHub issues) |
-| `ANTHROPIC_API_KEY` | *to do*: needed for the name check and the short stories |
+| `ANTHROPIC_API_KEY` | its own key: the name check and the short stories |
 
 Settings kept in the database start at their defaults on production: the admin System tab's Multiplayer switch (off), the story
-spending caps, and the story prompt (the built-in default; dev's edited versions 1-4 were not copied).
+spending caps, and the story prompt (the built-in default until dev's versions are copied: see [`story-prompts.md`](story-prompts.md)).
 
-## To do
+## Setup checklist (done 2026-11-30)
 
 1. **GitHub access for Vercel.** `vercel git connect` failed: install the Vercel GitHub app on the `urbancamo` account (or give it this
    repo), then run `vercel git connect` from the repo root.

@@ -37,7 +37,7 @@ describe("AdminApp gating", () => {
   it("shows the login form to a signed-out visitor", () => {
     auth.isAuthenticated = false;
     render(<AdminApp />);
-    expect(screen.getByLabelText("Username")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
   });
 
   it("shows the login form to an anonymous player (authenticated, no roles, no username)", () => {
@@ -110,7 +110,7 @@ describe("LoginForm", () => {
   it("signs in with the password flow, the username riding in `email`", async () => {
     signIn.mockResolvedValue({ signingIn: true });
     render(<AdminApp />);
-    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "mark" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "mark" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "hunter22" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(signIn).toHaveBeenCalledWith("password", { flow: "signIn", email: "mark", password: "hunter22" }));
@@ -120,7 +120,7 @@ describe("LoginForm", () => {
   it("shows one generic message on any failure", async () => {
     signIn.mockRejectedValue(new Error("InvalidAccountId"));
     render(<AdminApp />);
-    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "mark" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "mark" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "x" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign-in failed");

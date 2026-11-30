@@ -5,7 +5,8 @@ anonymously, so a player who finds the URL sees only a sign-in form.
 
 ## Accounts and roles
 
-Sign-in is a username and a password (Convex Auth's Password provider, `convex/auth.ts`). **Public sign-up is closed**:
+Sign-in is an email address and a password (Convex Auth's Password provider, `convex/auth.ts`). The address is only the
+username: nothing is ever emailed. Accounts made before 2026-11-30 may still have a short name until renamed with `admin:renameUser`. **Public sign-up is closed**:
 the provider's `profile` gate refuses every flow except sign-in, and there is no password change or recovery. Accounts are
 created from the command line, with the roles they hold:
 
@@ -18,7 +19,7 @@ created from the command line, with the roles they hold:
 
 The first `SYSTEM` account is created from the command line; after that, accounts are added from the Users tab (below).
 
-Roles live on the `users` row and are written only by the internal seed functions in `convex/admin.ts`. Commands, and how to
+Roles live on the `users` row and are written only by the internal functions in `convex/admin.ts` and the Users tab. Commands, and how to
 remove the old `TEST_MODE_SECRET`, are in [`OPTIONS.md`](OPTIONS.md#admin-accounts-and-test-mode-access). Every admin query and
 mutation checks the role on the server (`convex/roles.ts`); the tabs hidden in the UI are a convenience, not the protection.
 
@@ -26,14 +27,15 @@ mutation checks the role on the server (`convex/roles.ts`); the tabs hidden in t
 
 The Users tab (`USER` role) lists the login accounts, lets you add and delete users, and edit their roles.
 
-- **Add a user:** enter a username (3 to 40 letters, digits, dot, dash or underscore) and tick their roles. The app makes a link of the form
+- **Add a user:** enter their email address (it becomes their username) and tick their roles. The app makes a link of the form
   `/invite/<uuid>`, shown **once**, for you to copy and send. The person opens it and chooses their own password (at least 10 characters);
   nothing is emailed. The link works once and expires after 7 days. Until it is used the user appears under *Waiting for a password*,
   where **New link** replaces the link (the old one stops working) and **Cancel invite** removes it. The login is created when the
   password is set, with the roles chosen at invite time. They then sign in at `/login`.
 - **Edit roles:** inline, per user. At least one role is required. You cannot change your own roles.
 - **Delete:** two presses. It removes the login, its sessions and refresh tokens, so they cannot sign in again. Their games and recorded
-  statistics are kept. You cannot delete yourself.
+  statistics are kept. You cannot delete yourself. From the command line, `npx convex run admin:deleteUser '{"username":"<name>"}'`
+  (add `--prod` for production) does the same without the panel's guards, and also cancels a waiting invite under that name.
 - **SYSTEM is guarded:** only a `SYSTEM` user can grant or remove `SYSTEM`, invite someone with it, or delete or manage a `SYSTEM` user, so a
   `USER` admin cannot promote themselves.
 - **Security of the link:** the token is a random UUID and only its SHA-256 hash is stored (table `invites`), so a copy of the database does not

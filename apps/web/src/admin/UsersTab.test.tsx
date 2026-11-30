@@ -54,15 +54,15 @@ describe("the user list", () => {
 });
 
 describe("add a user", () => {
-  const fill = (name: string) => fireEvent.change(screen.getByLabelText("Username"), { target: { value: name } });
+  const fill = (name: string) => fireEvent.change(screen.getByLabelText("Email address"), { target: { value: name } });
 
   it("creates the user with the ticked roles and shows the one-time link built from this site's address", async () => {
     fns.create.mockResolvedValue({ token: "11111111-2222-4333-8444-555555555555", expiresAt: 1 });
     render(<UsersTab roles={["USER"]} selfId="me" />);
-    fill("Zed");
+    fill("Zed@Example.com");
     fireEvent.click(screen.getByLabelText("Analytics"));
     fireEvent.click(screen.getByRole("button", { name: "Create user and link" }));
-    await waitFor(() => expect(fns.create).toHaveBeenCalledWith({ username: "Zed", roles: ["TEST", "ANALYTICS"] }));
+    await waitFor(() => expect(fns.create).toHaveBeenCalledWith({ username: "Zed@Example.com", roles: ["TEST", "ANALYTICS"] }));
     const link = (await screen.findByLabelText("Invite link", { selector: "input" })) as HTMLInputElement;
     expect(link.value).toBe(`${window.location.origin}/invite/11111111-2222-4333-8444-555555555555`);
     expect(screen.getByText(/shown only now/i)).toBeInTheDocument();
@@ -77,11 +77,11 @@ describe("add a user", () => {
   });
 
   it("shows the server's reason when it refuses", async () => {
-    fns.create.mockRejectedValue(new Error("[CONVEX M(adminUsers:create)] Server Error Uncaught Error: That username is already taken.\n  at handler"));
+    fns.create.mockRejectedValue(new Error("[CONVEX M(adminUsers:create)] Server Error Uncaught Error: That email address already has a login or an invite.\n  at handler"));
     render(<UsersTab roles={["USER"]} selfId="me" />);
-    fill("tess");
+    fill("tess@example.com");
     fireEvent.click(screen.getByRole("button", { name: "Create user and link" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("That username is already taken.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That email address already has a login or an invite.");
   });
 
   it("cannot be submitted without a username", () => {

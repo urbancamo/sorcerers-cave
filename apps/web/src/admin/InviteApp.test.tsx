@@ -8,7 +8,7 @@ vi.mock("../../convex/_generated/api", () => ({ api: { invites: { check: "check"
 
 import InviteApp from "./InviteApp";
 
-beforeEach(() => { redeem.mockReset(); who = { username: "newbie" }; });
+beforeEach(() => { redeem.mockReset(); who = { username: "newbie@example.com" }; });
 const type = (pass: string, confirm = pass) => {
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: pass } });
   fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: confirm } });
@@ -17,7 +17,7 @@ const type = (pass: string, confirm = pass) => {
 describe("InviteApp", () => {
   it("says who the link is for", () => {
     render(<InviteApp token="t" />);
-    expect(screen.getByText("newbie")).toBeInTheDocument();
+    expect(screen.getByText("newbie@example.com")).toBeInTheDocument();
   });
 
   it("explains a link that is invalid, expired or used, with no form", () => {
@@ -53,7 +53,7 @@ describe("InviteApp", () => {
   });
 
   it("sets the password with the token, then points to the sign-in page", async () => {
-    redeem.mockResolvedValue({ username: "newbie" });
+    redeem.mockResolvedValue({ username: "newbie@example.com" });
     render(<InviteApp token="the-token" />);
     type("a-long-password");
     fireEvent.click(screen.getByRole("button", { name: "Set password" }));

@@ -58,7 +58,7 @@ export const create = mutation({
     needSystem(set.includes("SYSTEM"), me.isSystem);
     const taken = (await ctx.db.query("users").withIndex("email", (q) => q.eq("email", name)).first())
       || (await ctx.db.query("invites").withIndex("by_username", (q) => q.eq("username", name)).first());
-    if (taken) throw new Error("That username is already taken.");
+    if (taken) throw new Error("That email address already has a login or an invite.");
     const token = newToken();
     const now = Date.now();
     await ctx.db.insert("invites", { username: name, roles: set, tokenHash: await hashToken(token), expiresAt: now + INVITE_TTL_MS, createdAt: now, createdBy: me.id });
@@ -118,15 +118,22 @@ export const remove = mutation({
     if (userId === me.id) throw new Error("You cannot delete your own account.");
     const target = await adminUser(ctx, userId);
     needSystem((target.roles ?? []).includes("SYSTEM"), me.isSystem);
-    for (const s of await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", userId)).collect()) {
-      for (const t of await ctx.db.query("authRefreshTokens").withIndex("sessionId", (q) => q.eq("sessionId", s._id)).collect()) await ctx.db.delete(t._id);
-      await ctx.db.delete(s._id);
-    }
-    for (const a of await ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", userId)).collect()) {
-      for (const c of await ctx.db.query("authVerificationCodes").withIndex("accountId", (q) => q.eq("accountId", a._id)).collect()) await ctx.db.delete(c._id);
-      await ctx.db.delete(a._id);
-    }
-    await ctx.db.delete(userId);
+    await deleteLogin(ctx, userId);
     return null;
   },
 });
+
+/** Remove a login: its sessions and refresh tokens, its accounts and their codes, and the user row. Games and statistics are kept.
+ *  Shared by the Users tab (`remove`) and the CLI (`admin:deleteUser`). */
+export async function deleteLogin(ctx: MutationCtx, userId: Id<"users">): Promise<void> {
+  for (const s of await ctx.db.query("authSessions").withIndex("userId", (q) => q.eq("userId", userId)).collect()) {
+    for (const t of await ctx.db.query("authRefreshTokens").withIndex("sessionId", (q) => q.eq("sessionId", s._id)).collect()) await ctx.db.delete(t._id);
+    await ctx.db.delete(s._id);
+  }
+  for (const a of await ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", userId)).collect()) {
+    for (const c of await ctx.db.query("authVerificationCodes").withIndex("accountId", (q) => q.eq("accountId", a._id)).collect()) await ctx.db.delete(c._id);
+    await ctx.db.delete(a._id);
+  }
+  // The row itself may already be gone (an orphaned account, cleared by admin:deleteUser): the rest is still removed.
+  if (await ctx.db.get(userId)) await ctx.db.delete(userId);
+}

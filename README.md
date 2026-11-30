@@ -38,7 +38,7 @@ pnpm --filter web exec vitest run   # web: ui (jsdom) + convex (edge-runtime) pr
 ## Deployment (Vercel + Convex)
 
 Two environments, each a Vercel environment paired with its own Convex deployment
-(details and the setup checklist: [`docs/deployment/split-dev-and-production.md`](docs/deployment/split-dev-and-production.md)):
+(all the deployment docs, including releasing: [`docs/deployment/`](docs/deployment/README.md)):
 
 - **Production:** branch `main`, deployed by hand with `vercel --prod` to https://sorcerers-cave.vercel.app, backed by the
   Convex **prod** deployment.

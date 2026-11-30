@@ -97,8 +97,8 @@ export function UsersTab({ roles, selfId }: { roles: Role[]; selfId: string | nu
       <form className="scv-panel scv-bug-form scv-admin-card" onSubmit={add} aria-label="Add a user">
         <h2 className="scv-admin-h2">Add a user</h2>
         <div className="scv-bug-field">
-          <div className="scv-bug-head"><label htmlFor="scv-users-name">Username</label></div>
-          <input id="scv-users-name" value={username} autoCapitalize="none" spellCheck={false} autoComplete="off" onChange={(e) => setUsername(e.target.value)} />
+          <div className="scv-bug-head"><label htmlFor="scv-users-name">Email address</label></div>
+          <input id="scv-users-name" type="email" inputMode="email" value={username} autoCapitalize="none" spellCheck={false} autoComplete="off" onChange={(e) => setUsername(e.target.value)} />
         </div>
         <RoleBoxes value={newRoles} onChange={setNewRoles} canSystem={isSystem} idPrefix="scv-new" />
         <button className="scv-primary" type="submit" disabled={!username.trim() || !newRoles.length}>Create user and link</button>
@@ -107,7 +107,7 @@ export function UsersTab({ roles, selfId }: { roles: Role[]; selfId: string | nu
       <h2 className="scv-admin-h2">Users</h2>
       <div className="scv-an-scroll">
         <table className="scv-hs-table" data-testid="users">
-          <thead><tr><th>Username</th><th>Roles</th><th /></tr></thead>
+          <thead><tr><th>Email address</th><th>Roles</th><th /></tr></thead>
           <tbody>
             {data.users.map((u) => {
               const me = u.id === selfId;
@@ -146,7 +146,7 @@ export function UsersTab({ roles, selfId }: { roles: Role[]; selfId: string | nu
           <h2 className="scv-admin-h2">Waiting for a password</h2>
           <div className="scv-an-scroll">
             <table className="scv-hs-table" data-testid="pending">
-              <thead><tr><th>Username</th><th>Roles</th><th>Link</th><th /></tr></thead>
+              <thead><tr><th>Email address</th><th>Roles</th><th>Link</th><th /></tr></thead>
               <tbody>
                 {data.pending.map((p) => (
                   <tr key={p.id}>

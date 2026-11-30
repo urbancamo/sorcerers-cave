@@ -21,7 +21,7 @@ export function LoginForm() {
       window.location.assign('/admin');
       return;
     } catch {
-      setError('Sign-in failed. Check the username and password.'); // one message for every failure: no hints
+      setError('Sign-in failed. Check the email address and password.'); // one message for every failure: no hints
     }
     setBusy(false);
   };
@@ -31,8 +31,8 @@ export function LoginForm() {
       <form className="scv-panel scv-bug-form scv-admin-card" onSubmit={(e) => void submit(e)} aria-label="Admin sign-in">
         <h1 className="scv-admin-title">Sign in</h1>
         <div className="scv-bug-field">
-          <div className="scv-bug-head"><label htmlFor="scv-admin-user">Username</label></div>
-          <input id="scv-admin-user" value={username} autoComplete="username" autoCapitalize="none" spellCheck={false}
+          <div className="scv-bug-head"><label htmlFor="scv-admin-user">Email address</label></div>
+          <input id="scv-admin-user" inputMode="email" value={username} autoComplete="username" autoCapitalize="none" spellCheck={false}
                  onChange={(e) => setUsername(e.target.value)} />
         </div>
         <div className="scv-bug-field">

@@ -177,14 +177,20 @@ Test Mode used to be unlocked by a `TEST_MODE_SECRET` env var and a `?test=` URL
 signed-in admin account (`SYSTEM` implies every role). **`TEST_MODE_SECRET` is no longer read: remove it from each
 deployment** (`npx convex env remove TEST_MODE_SECRET`, add `--prod` for production).
 
-Admin accounts are created from the CLI only (public sign-up is closed), then sign in at `/login`:
+Admin accounts are created from the CLI or the Users tab (public sign-up is closed), then sign in at `/login`. The username is the
+person's email address:
 
 ```bash
 cd apps/web
-npx convex run admin:seedUser '{"username":"alice","password":"<a-long-password>","roles":["SYSTEM"]}'          # local dev
-npx convex run admin:seedUser '{"username":"alice","password":"<a-long-password>","roles":["TEST"]}' --prod     # production
-npx convex run admin:setPassword '{"username":"alice","password":"<new-password>"}'                             # change a password
+npx convex run admin:seedUser '{"username":"alice@example.com","password":"<a-long-password>","roles":["SYSTEM"]}'          # local dev
+npx convex run admin:seedUser '{"username":"alice@example.com","password":"<a-long-password>","roles":["TEST"]}' --prod     # production
+npx convex run admin:setPassword '{"username":"alice@example.com","password":"<new-password>"}'                             # change a password
+npx convex run admin:deleteUser '{"username":"alice@example.com"}'                                                          # delete a login (add --prod for production)
+npx convex run admin:renameUser '{"from":"alice","to":"alice@example.com"}'                                      # change a username, keeping the password
 ```
+
+`deleteUser` removes the login, its sessions and any invite still waiting under that name; their games and statistics are kept. Unlike the
+Users tab it has no guards, so it can also remove the last `SYSTEM` user, or yourself.
 
 Roles are `SYSTEM`, `USER`, `ANALYTICS`, `STORIES`, `TEST` (`STORIES` views and edits the Stories tab only; `ANALYTICS` can view it). Re-running `seedUser` with a different role list updates the roles.
 See [`TEST-MODE.md`](TEST-MODE.md) for using Test Mode.
