@@ -16,9 +16,11 @@ export interface PartyRowFight {
 
 /** The party panel. The same list serves browsing the party and choosing creatures in a fight, where `fight` rows (keyed by
  *  index in the engine's party) turn on selecting, dragging and a status caption. */
-export function PartyList({ members, onSelect, fight, onDragStart, expanded, onToggleExpand, testId }: {
+export function PartyList({ members, onSelect, onSelectItem, fight, onDragStart, expanded, onToggleExpand, testId }: {
   members: ViewPartyMember[];
   onSelect?: (m: ViewPartyMember) => void;
+  /** A tap on a carried item's thumbnail: the member and the item's index in `items` (issue #140). */
+  onSelectItem?: (m: ViewPartyMember, idx: number) => void;
   fight?: ReadonlyMap<number, PartyRowFight>;
   onDragStart?: (i: number, e: DragEvent) => void;
   expanded?: boolean;            // the same panel, widened to show each member's strength, magic and charisma
@@ -59,7 +61,13 @@ export function PartyList({ members, onSelect, fight, onDragStart, expanded, onT
                  className={'mbr' + (m.lead ? ' lead' : '') + (m.petrified ? ' petrified' : '') + (act ? ' pick' : '') + (f?.selected ? ' sel' : '') + (f?.dim ? ' dim' : '')}
                  role={act ? 'button' : undefined} tabIndex={act ? 0 : undefined} aria-pressed={f?.onPick ? f.selected : undefined}
                  draggable={f?.draggable} onDragStart={f && onDragStart ? (e) => onDragStart(m.partyIndex!, e) : undefined}
-                 onClick={act} onKeyDown={act ? (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } } : undefined}>
+                 onClick={act || onSelectItem ? (e) => {
+                   // A carried item's thumbnail opens that item; anywhere else on the row opens the member.
+                   const item = onSelectItem && (e.target as HTMLElement).closest('[data-item]');
+                   if (item) { onSelectItem(m, Number(item.getAttribute('data-item'))); return; }
+                   act?.();
+                 } : undefined}
+                 onKeyDown={act ? (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } } : undefined}>
               {expanded && m.card ? <img className="scv-pl-card" src={m.card} alt="" /> : <div className="sig">{m.sig}</div>}
               <div className="who">
                 <div className="nm-line">

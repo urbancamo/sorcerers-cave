@@ -11,8 +11,8 @@ const member = (over: Partial<Parameters<typeof carryRowHtml>[0]> = {}) =>
 describe("carryRowHtml — the compressed roster's carried-items row", () => {
   it("shows each carried item, artifacts highlighted", () => {
     const html = carryRowHtml(member({ items: [item("Magic Sword"), item("Gold", { artifact: false, weight: 25 })] }));
-    expect(html).toContain('<img class="tre art" src="/assets/Magic Sword.png" alt="Magic Sword" title="Magic Sword · artifact">');
-    expect(html).toContain('<img class="tre" src="/assets/Gold.png" alt="Gold" title="Gold · 25kg">');
+    expect(html).toContain('<img class="tre art" data-item="0" src="/assets/Magic Sword.png" alt="Magic Sword" title="Magic Sword · artifact">');
+    expect(html).toContain('<img class="tre" data-item="1" src="/assets/Gold.png" alt="Gold" title="Gold · 25kg">');
     expect(html).not.toContain("empty-handed");
   });
 
