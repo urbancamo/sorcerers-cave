@@ -21,7 +21,7 @@ const SCREENSHOT_TYPES = ['image/jpeg', 'image/png'];
 // Control characters other than tab and newline.
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
-const categoryValidator = v.union(v.literal('rules'), v.literal('display'), v.literal('crash'), v.literal('other'));
+const categoryValidator = v.union(v.literal('rules'), v.literal('display'), v.literal('crash'), v.literal('confusing'), v.literal('idea'), v.literal('other'));
 
 const reject = (message: string): never => { throw new ConvexError(message); };
 

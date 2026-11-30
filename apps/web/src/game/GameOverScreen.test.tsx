@@ -110,7 +110,7 @@ describe("GameOverScreen", () => {
     render(
       <GameOverScreen state={escaped} onNewGame={() => {}} onSaveScore={onSaveScore} />,
     );
-    fireEvent.change(screen.getByPlaceholderText(/your name/i), { target: { value: "  Gandalf  " } });
+    fireEvent.change(screen.getByPlaceholderText(/first name or nickname/i), { target: { value: "  Gandalf  " } });
     fireEvent.click(screen.getByRole("button", { name: /save score/i }));
     await waitFor(() => expect(onSaveScore).toHaveBeenCalledWith("Gandalf"));
     expect(await screen.findByTestId("high-scores")).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe("GameOverScreen", () => {
     const escaped: GameState = { ...newGame(1, [0]), gs: GS_ESCAPED };
     render(<GameOverScreen state={escaped} onNewGame={() => {}} onSaveScore={vi.fn()} />);
     expect(screen.getByText(/checked first/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/your name/i)).toHaveAccessibleDescription(/checked first/i);
+    expect(screen.getByPlaceholderText(/first name or nickname/i)).toHaveAccessibleDescription(/first name or a nickname.*checked first/i);
   });
 
   it("returns to the form with the reason when the name is refused, keeping the name to edit, and records the next one", async () => {
@@ -131,12 +131,12 @@ describe("GameOverScreen", () => {
       .mockResolvedValueOnce({ ok: false, reason: "That name can't be used on the high-score board. Please choose another." })
       .mockResolvedValueOnce({ ok: true, id: "hs2" });
     render(<GameOverScreen state={escaped} onNewGame={() => {}} onSaveScore={onSaveScore} />);
-    const input = screen.getByPlaceholderText(/your name/i);
+    const input = screen.getByPlaceholderText(/first name or nickname/i);
     fireEvent.change(input, { target: { value: "Rude Name" } });
     fireEvent.click(screen.getByRole("button", { name: /save score/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/can't be used/i);
     expect(screen.queryByTestId("high-scores")).toBeNull();            // not recorded: still on the form
-    expect(screen.getByPlaceholderText(/your name/i)).toHaveValue("Rude Name"); // the name is left to change
+    expect(screen.getByPlaceholderText(/first name or nickname/i)).toHaveValue("Rude Name"); // the name is left to change
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveFocus();
     fireEvent.change(input, { target: { value: "Gandalf" } });
@@ -150,7 +150,7 @@ describe("GameOverScreen", () => {
     const escaped: GameState = { ...newGame(1, [0]), gs: GS_ESCAPED };
     const onSaveScore = vi.fn().mockRejectedValue(new Error("network"));
     render(<GameOverScreen state={escaped} onNewGame={() => {}} onSaveScore={onSaveScore} />);
-    fireEvent.change(screen.getByPlaceholderText(/your name/i), { target: { value: "Gandalf" } });
+    fireEvent.change(screen.getByPlaceholderText(/first name or nickname/i), { target: { value: "Gandalf" } });
     fireEvent.click(screen.getByRole("button", { name: /save score/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not be saved/i);
     expect(screen.getByRole("button", { name: /save score/i })).toBeEnabled();
@@ -161,7 +161,7 @@ describe("GameOverScreen", () => {
     const quit: GameState = { ...base, gs: GS_QUIT };
     render(<GameOverScreen state={quit} onNewGame={() => {}} onSaveScore={vi.fn()} />);
     expect(screen.getAllByText("10").length).toBeGreaterThanOrEqual(1); // the tally is still shown
-    expect(screen.queryByPlaceholderText(/your name/i)).toBeNull(); // but no save form
+    expect(screen.queryByPlaceholderText(/first name or nickname/i)).toBeNull(); // but no save form
     expect(screen.getByTestId("no-record")).toHaveTextContent(/can record a score/i);
   });
 
@@ -215,7 +215,7 @@ describe("GameOverScreen", () => {
     const base = newGame(1, [0]);
     const escaped: GameState = { ...base, gs: GS_ESCAPED };
     render(<GameOverScreen state={escaped} onNewGame={() => {}} />);
-    expect(screen.queryByPlaceholderText(/your name/i)).toBeNull();
+    expect(screen.queryByPlaceholderText(/first name or nickname/i)).toBeNull();
   });
 });
 

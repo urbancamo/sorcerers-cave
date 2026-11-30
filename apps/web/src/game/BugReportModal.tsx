@@ -6,12 +6,15 @@ import type { Id } from '../../convex/_generated/dataModel';
 import { APP_ENV, APP_VERSION, BUILD_ID } from '../appVersion';
 import { HelpButton } from '../manual/HelpButton';
 
-type Category = 'rules' | 'display' | 'crash' | 'other';
+type Category = 'crash' | 'rules' | 'display' | 'confusing' | 'idea' | 'other';
 
+// Worded from what the beta tester experienced, not how the developer files it: no rules knowledge needed.
 const CATEGORIES: { value: Category; label: string }[] = [
-  { value: 'rules', label: 'A rule is wrong' },
-  { value: 'display', label: 'Something looks wrong' },
-  { value: 'crash', label: 'Stuck or crashed' },
+  { value: 'crash', label: 'The game stopped working or froze' },
+  { value: 'rules', label: "Something happened that didn't seem fair or right" },
+  { value: 'display', label: 'Something looks wrong on screen' },
+  { value: 'confusing', label: "I didn't understand what to do" },
+  { value: 'idea', label: 'I have an idea or suggestion' },
   { value: 'other', label: 'Something else' },
 ];
 
@@ -23,7 +26,7 @@ export function BugReportModal({ gameId, screenshot = null, onClose }: { gameId:
   const uid = useId();
   const [description, setDescription] = useState('');
   const [expected, setExpected] = useState('');
-  const [category, setCategory] = useState<Category>('other');
+  const [category, setCategory] = useState<Category | ''>(''); // nothing chosen until the tester picks; sent as 'other' if left
   const [contact, setContact] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export function BugReportModal({ gameId, screenshot = null, onClose }: { gameId:
         gameId: gameId ?? undefined,
         description: description.trim(),
         expected: expected.trim() || undefined,
-        category,
+        category: category || 'other',
         contact: contact.trim() || undefined,
         screenshotId,
         client: {
@@ -110,17 +113,18 @@ export function BugReportModal({ gameId, screenshot = null, onClose }: { gameId:
                         onChange={(e) => setDescription(e.target.value)} />
             </div>
             <div className="scv-bug-field">
-              <div className="scv-bug-head"><label htmlFor={`${uid}-expected`}>What did you expect?</label></div>
+              <div className="scv-bug-head"><label htmlFor={`${uid}-expected`}>What did you expect instead? (optional)</label></div>
               <textarea id={`${uid}-expected`} className="short" value={expected} rows={3} maxLength={2000} onChange={(e) => setExpected(e.target.value)} />
             </div>
             <div className="scv-bug-pair">
-              <div className="scv-bug-field">
-                <div className="scv-bug-head"><label htmlFor={`${uid}-category`}>Category</label></div>
-                <select id={`${uid}-category`} className="scv-enc-select scv-bug-select" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+              <div className="scv-bug-field scv-bug-wide">
+                <div className="scv-bug-head"><label htmlFor={`${uid}-category`}>What kind of problem?</label></div>
+                <select id={`${uid}-category`} className="scv-enc-select scv-bug-select" value={category} onChange={(e) => setCategory(e.target.value as Category | '')}>
+                  <option value="">Choose one (optional)</option>
                   {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
               </div>
-              <div className="scv-bug-field">
+              <div className="scv-bug-field scv-bug-wide">
                 <div className="scv-bug-head">
                   <label htmlFor={`${uid}-contact`}>Contact</label>
                   <span className="scv-bug-hint" id={`${uid}-contact-hint`}>optional; never published</span>

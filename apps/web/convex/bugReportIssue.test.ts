@@ -35,6 +35,8 @@ describe('buildLabels', () => {
   });
   test('adds the environment the report came from, when the client sent one', () => {
     expect(buildLabels('display', false, 'dev')).toEqual(['bug-report', 'category:display', 'env:dev']);
+    expect(buildLabels('confusing', false)).toEqual(['bug-report', 'category:confusing']);
+    expect(buildLabels('idea', false)).toEqual(['bug-report', 'category:idea']);
   });
 });
 

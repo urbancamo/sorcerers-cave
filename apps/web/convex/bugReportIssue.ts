@@ -5,7 +5,7 @@
 export const MAX_BODY = 60_000;
 export const MAX_ATTEMPTS = 5;
 
-export type Category = 'rules' | 'display' | 'crash' | 'other';
+export type Category = 'rules' | 'display' | 'crash' | 'confusing' | 'idea' | 'other';
 
 export interface IssueInput {
   ref: string;

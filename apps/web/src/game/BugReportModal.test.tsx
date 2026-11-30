@@ -33,7 +33,7 @@ describe('BugReportModal', () => {
     render(<BugReportModal gameId={GAME} onClose={() => {}} />);
     type(/what happened/i, '  The Dragon did not wake up  ');
     type(/what did you expect/i, 'It should wake');
-    fireEvent.change(screen.getByLabelText(/category/i), { target: { value: 'display' } });
+    fireEvent.change(screen.getByLabelText(/what kind of problem/i), { target: { value: 'display' } });
     type(/contact/i, 'me@example.com');
     fireEvent.click(screen.getByRole('button', { name: /send report/i }));
     await waitFor(() => expect(submitMock).toHaveBeenCalledOnce());
@@ -46,6 +46,14 @@ describe('BugReportModal', () => {
     expect(typeof arg.client.build).toBe('string');
   });
 
+  it('offers six kinds of problem in plain words, none chosen at first', () => {
+    render(<BugReportModal gameId={GAME} onClose={() => {}} />);
+    const select = screen.getByLabelText(/what kind of problem/i) as HTMLSelectElement;
+    expect(select.value).toBe('');
+    expect([...select.options].map((o) => o.value)).toEqual(['', 'crash', 'rules', 'display', 'confusing', 'idea', 'other']);
+    expect(screen.getByRole('option', { name: "I didn't understand what to do" })).toBeInTheDocument();
+  });
+
   it('leaves optional fields out when blank and omits the game when there is none', async () => {
     render(<BugReportModal gameId={null} onClose={() => {}} />);
     type(/what happened/i, 'The Dragon did not wake up');
@@ -53,6 +61,7 @@ describe('BugReportModal', () => {
     await waitFor(() => expect(submitMock).toHaveBeenCalledOnce());
     const arg = submitMock.mock.calls[0]![0];
     expect(arg.gameId).toBeUndefined();
+    expect(arg.category).toBe('other'); // no kind chosen is fine: it is filed as Something else
     expect(arg.expected).toBeUndefined();
     expect(arg.contact).toBeUndefined();
   });

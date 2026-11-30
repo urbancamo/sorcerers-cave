@@ -157,7 +157,7 @@ export function GameOverScreen({
           >
             <label className="scv-hs-label" htmlFor="scv-hs-name">Record this score as</label>
             <p className="scv-hs-hint" id="scv-hs-hint">
-              The name goes on a public table and is checked first. Offensive names, and web addresses, email addresses and phone numbers, are turned away.
+              Use just your first name or a nickname: never your full name. The name goes on a public table and is checked first. Offensive names, and web addresses, email addresses and phone numbers, are turned away.
             </p>
             <div className="scv-hs-entryrow">
               <input
@@ -166,7 +166,7 @@ export function GameOverScreen({
                 className="scv-hs-input"
                 type="text"
                 maxLength={40}
-                placeholder="Your name"
+                placeholder="First name or nickname"
                 value={name}
                 onChange={(e) => { setName(e.target.value); setNameError(null); }}
                 aria-describedby={nameError ? "scv-hs-hint scv-hs-error" : "scv-hs-hint"}
