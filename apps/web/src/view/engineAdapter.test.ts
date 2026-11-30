@@ -153,6 +153,14 @@ describe("tryMove + MoveEvent", () => {
     expect(ev.moved).toBe(false);
   });
 
+  it("says the party is held by an encounter, not that there is no exit (issue #139)", async () => {
+    // A real doorway east, but the party is mid-encounter: the move is refused because of the encounter.
+    const A = mkArea(2, 1, 50, 50);        // exits "E"
+    const eng = createCaveAdapter(mkState([A], 0, { phase: "encounter" }), art);
+    const ev = await eng.tryMove("E");
+    expect(ev).toEqual({ moved: false, held: "encounter" });
+  });
+
   it("still places the drawn tile (face-down) on a dead-end frontier, without moving", async () => {
     const A = mkArea(2, 1, 50, 50);        // exits "E", frontier east is undrawn
     // pack a tile with NO west reverse-door (card 1 = "N" only) → it can't connect → dead end

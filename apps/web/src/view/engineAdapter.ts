@@ -135,6 +135,10 @@ export function createCaveAdapter(initial: GameState, art: ArtTables, opts: Adap
     },
     async tryMove(dir: Dir): Promise<MoveEvent> {
       if (!acting()) return { moved: false }; // not your turn
+      // Held where it is (an encounter, a fight, a treasure choice…): say so, rather than "no exit that way" (issue #139).
+      // The same gate as exits() above, so a move is refused here exactly when no doorway chevrons are shown.
+      const leavingIndifferentEncounter = state.phase === "encounter" && state.indiffLeaveOpen === true;
+      if (state.phase !== "explore" && !leavingIndifferentEncounter && !leavingPickup()) return { moved: false, held: state.phase };
       // Walking away from a pickup leaves the treasure first; only recorded once the move itself is accepted.
       const leave: GameAction | null = leavingPickup() ? { type: "leaveTreasure" } : null;
       const num = DIR_TO_NUM[dir];

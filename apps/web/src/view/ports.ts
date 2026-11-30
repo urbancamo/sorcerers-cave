@@ -107,7 +107,7 @@ export interface ChamberDraw {
 
 /** The result of tryMove() — the view choreographs this. */
 export type MoveEvent =
-  | { moved: false; deadEnd?: boolean; whirlpool?: boolean; placed?: Area | null } // placed: a tile drawn onto a dead-end frontier (party stays put)
+  | { moved: false; deadEnd?: boolean; whirlpool?: boolean; placed?: Area | null; held?: string } // placed: a tile drawn onto a dead-end frontier (party stays put); held: the game phase that keeps the party where it is
   | {
       moved: true;
       dir: Dir;

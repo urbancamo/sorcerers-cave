@@ -824,6 +824,12 @@ function viewLevel(lvl){lastSnapArea=null;activeLevel=lvl;setMode('level','Level
    navigation
    ============================================================ */
 let busy=false;
+// Why the party cannot move while the game waits on something else. Withdraw is how an encounter is left the way the party came.
+function heldMessage(phase){
+  if(phase==='encounter') return 'The party cannot leave yet: choose Withdraw, Attack or Test reaction below.';
+  if(phase==='fight') return 'The party cannot leave in the middle of a fight.';
+  return 'The party cannot move yet: deal with the choice in front of it first.';
+}
 async function doMove(dir){
   if(busy||Reveal.active()) return;
   // Leaving the Cave: a level-1 up-stair exits instead of climbing (spec §"Movement"). Confirm
@@ -846,6 +852,7 @@ async function doMove(dir){
       refreshExitMarkers(); // the attempted exit was pruned
     }
     else if(ev.deadEnd) reconcileTiles(); // a tile already laid: if it is face down, its fog card gains the stub for this doorway
+    if(ev.held){ setPrompt(heldMessage(ev.held),'danger'); return; } // a real doorway, but the party may not leave yet (issue #139)
     setPrompt(ev.deadEnd?'That way is a dead end.':'No exit that way.','danger'); flashMarker(dir,true);
     if(ev.whirlpool){ // a stairway never leads onto the Whirlpool: say why the party stays where it is
       busy=true;

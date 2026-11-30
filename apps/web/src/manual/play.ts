@@ -25,7 +25,7 @@ export const PLAY: Section = {
     ] },
     { id: 'controls', title: 'Controls', brief: 'Move with N E S W or the arrow keys, U and D for stairs, or click a glowing marker.', cards: [], screens: ['explore'], blocks: [
       list(
-        '**N E S W** (or the arrow keys: ↑ North, → East, ↓ South, ← West) — move through a doorway.',
+        '**N E S W** (or the arrow keys: ↑ North, → East, ↓ South, ← West) — move through a doorway. During an encounter or a fight the party cannot walk away: use **Withdraw** to go back the way you came.',
         '**U / D** — climb or descend a stairway.',
         '**Click a marker** — move that way.',
         '**Drag / scroll** — orbit and zoom the cave. *Snap* gives a clean overhead view, *Levels* focuses one floor, *Orbit* shows the whole cave. In **Settings → Mouse buttons** you can switch to the tabletop layout (as in Tabletop Simulator or Baldur\'s Gate): the left button only selects, drag with the right button to orbit, drag with the middle button to pan, and the wheel zooms. **Zoom speed** (slow, medium or fast) is in the same place.',
