@@ -1,6 +1,6 @@
 // Copy the canonical asset set into apps/web/public/assets so Vite serves it at /assets.
-// PNGs are gitignored (not committed); run `pnpm --filter web sync-assets` after checkout.
-import { cpSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+// The copy is gitignored; the build runs this (package.json "build"), and `pnpm --filter web sync-assets` refreshes it by hand.
+import { cpSync, mkdirSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -8,6 +8,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../..");
 const src = resolve(repoRoot, "docs/assets");
 const dest = resolve(here, "../public/assets");
+
+// A `vercel --prod` upload leaves out docs/ (.vercelignore) and brings the local public/assets instead: nothing to copy, keep that.
+if (!existsSync(resolve(src, "manifest.json"))) {
+  console.log("No docs/assets here; keeping the existing public/assets.");
+  process.exit(0);
+}
+
+// A Git LFS file that was never downloaded is a short text pointer, not an image: fail the build rather than ship broken pictures.
+const sample = resolve(src, "cards", readdirSync(resolve(src, "cards")).find((f) => f.endsWith(".png")) ?? "");
+if (existsSync(sample) && readFileSync(sample).subarray(0, 40).toString().startsWith("version https://git-lfs")) {
+  console.error("docs/assets holds Git LFS pointers, not images: turn on Git LFS for the build (Vercel → Settings → Git).");
+  process.exit(1);
+}
 
 mkdirSync(dest, { recursive: true });
 // manifest is tiny — always refresh it.
