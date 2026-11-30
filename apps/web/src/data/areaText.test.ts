@@ -36,6 +36,15 @@ describe('describeArea', () => {
     const s = base(); s.areas[1]!.card = 16 | (9 << 7) | 15; // Whirlpool, NESW
     expect(describeArea(s, 1, false)).toMatch(/Dark water churns here/);
   });
+
+  it('says the Chasm cannot be crossed: only back the way you came, or down (issue #138)', () => {
+    const s = base(); s.areas[1]!.card = 16 | (6 << 7) | 15; // Chasm, NESW
+    const words = describeArea(s, 1, false);
+    expect(words).not.toMatch(/cross on/i);
+    expect(words).toMatch(/cannot cross/i);
+    expect(words).toMatch(/back the way you came/i);
+    expect(words).toMatch(/descend/i);
+  });
 });
 
 describe('chamberName', () => {
