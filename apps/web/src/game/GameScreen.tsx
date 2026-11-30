@@ -531,7 +531,11 @@ export default function GameScreen({ local = false, resume = false, onLocalExit,
       {restartStep === "ask" && <RestartTestModal onSameParty={() => void handleSameParty()} onNewParty={() => setRestartStep("party")} onCancel={() => setRestartStep(null)} />}
       {!fightVisible && leftSlot === 'party' && (
         <PartyList members={viewParty(displayState, cards ?? [])} expanded={partyExpanded} onToggleExpand={() => setPartyExpanded((e) => !e)}
-                   onSelect={(member) => pick({ kind: 'member', member })} />
+                   onSelect={(member) => pick({ kind: 'member', member })}
+                   onSelectItem={(member, idx) => {
+                     const item = member.items[idx];
+                     if (item) pick({ kind: 'item', item, from: member, ...(member.partyIndex !== undefined ? { at: { mi: member.partyIndex, idx } } : {}) });
+                   }} />
       )}
       {!fightVisible && leftSlot === 'inventory' && inventoryPanel}
       {displayState.phase === "trap" && !holding && !overlay && !notices && (

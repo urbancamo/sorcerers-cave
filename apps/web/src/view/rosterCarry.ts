@@ -10,11 +10,12 @@ export function escAttr(s: unknown): string {
  *  party panel), and a "+N" chip for the Elixir's permanent
  *  bonus. "empty-handed" only when there are neither items nor awards. */
 export function carryRowHtml(m: Pick<ViewPartyMember, "items" | "awards" | "dragonCard">): string {
-  const items = m.items.map((it) => {
+  // data-item: the item's index in `items`, so a tap on its thumbnail opens that item (PartyList, issue #140).
+  const items = m.items.map((it, i) => {
     const t = escAttr(it.name + (it.artifact ? " · artifact" : ` · ${it.weight}kg`));
     return it.file
-      ? `<img class="tre${it.artifact ? " art" : ""}" src="${escAttr(it.file)}" alt="${escAttr(it.name)}" title="${t}">`
-      : `<span class="tre ph${it.artifact ? " art" : ""}" title="${t}">${escAttr(it.name[0] || "?")}</span>`;
+      ? `<img class="tre${it.artifact ? " art" : ""}" data-item="${i}" src="${escAttr(it.file)}" alt="${escAttr(it.name)}" title="${t}">`
+      : `<span class="tre ph${it.artifact ? " art" : ""}" data-item="${i}" title="${t}">${escAttr(it.name[0] || "?")}</span>`;
   });
   const awards = m.awards.flatMap((a) => {
     if (a.kind === "elixir") return [`<span class="tre award fs" title="${escAttr(a.title)}">+${a.bonus}</span>`];

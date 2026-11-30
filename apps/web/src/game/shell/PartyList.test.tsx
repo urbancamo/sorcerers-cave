@@ -73,6 +73,23 @@ describe('PartyList', () => {
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ label: 'Hero' }));
   });
 
+  it('a tap on a carried item opens that item, not the member who carries it (issue #140)', () => {
+    const onSelect = vi.fn();
+    const onSelectItem = vi.fn();
+    const items = [
+      { name: 'Gold', file: '/g.png', weight: 10, artifact: false },
+      { name: 'Magic Sword', file: null, weight: 5, artifact: false },
+    ];
+    render(<PartyList members={[member({ items })]} onSelect={onSelect} onSelectItem={onSelectItem} />);
+    fireEvent.click(screen.getByAltText('Gold'));
+    expect(onSelectItem).toHaveBeenLastCalledWith(expect.objectContaining({ label: 'Hero' }), 0);
+    fireEvent.click(screen.getByTitle(/Magic Sword/));
+    expect(onSelectItem).toHaveBeenLastCalledWith(expect.objectContaining({ label: 'Hero' }), 1);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Hero')); // the rest of the row still opens the member
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+
   it('in a fight leaves out what the members carry: the load and the thumbnails are no help choosing who fights', () => {
     const flute = { name: 'Charmed Flute', file: '/flute.png', weight: 0, artifact: true };
     render(<PartyList members={[member({ items: [flute] })]} fight={new Map([[0, fightRow()]])} />);
