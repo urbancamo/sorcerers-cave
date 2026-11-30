@@ -1453,6 +1453,11 @@ body.scv-quake .scv-shell { animation: scv-quake-shake 700ms linear 2; }
 }
 .scv-attrib a { color: var(--brass-bright); text-decoration: underline; }
 .scv-attrib a:hover { color: var(--cream); }
+.scv-attrib .scv-attrib-support { margin-top: 8px; color: var(--stone); }
+/* The optional tip link: quiet, never a button, so it never competes with the game's own actions. */
+.scv-support { color: var(--brass-bright); text-decoration: underline; text-underline-offset: 2px; }
+.scv-support:hover, .scv-support:focus-visible { color: var(--cream); }
+.scv-go-support { margin: 12px 0 0; font-size: 13px; color: var(--stone-dim); text-align: center; }
 
 /* ---- party colour selection (party select) ---- */
 .scv-colors {

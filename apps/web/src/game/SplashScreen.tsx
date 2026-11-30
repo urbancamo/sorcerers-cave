@@ -4,6 +4,7 @@ import { loadManifest, resolveCard } from "../data/manifest";
 import { HighScoresModal } from "./HighScores";
 import { inProgress, loadProgress, saveProgress } from "../tutorial/progress";
 import { isScenarioCode } from "./goldenGame";
+import { SupportLink } from "./SupportLink";
 
 // The eight recruitable creatures (ids 0–7) make the decorative fan.
 const FAN_IDS = CREATURES.filter((c) => c.cost !== null).map((c) => c.id);
@@ -212,12 +213,15 @@ export function SplashScreen({
           Written by Mark Wickens using Claude Code,{" "}
           <a href={REPO_URL} target="_blank" rel="noreferrer">sorcerers-cave</a>
         </p>
+        <p className="scv-attrib-support">
+          Enjoying the cave? <SupportLink /> &mdash; entirely optional; the game stays free.
+        </p>
         <p className="scv-attrib-hd">Fan project</p>
         <p>
           This is an unofficial, free, non-commercial fan adaptation, made out of affection for the original
           game. It is not affiliated with, authorised by or endorsed by the game&rsquo;s designer, his estate, or
           its publishers. <em>The Sorcerer&rsquo;s Cave</em> and its original rules, artwork and trademarks remain
-          the property of their respective owners. No payment is taken and there is no advertising. If you are a
+          the property of their respective owners. The game is free to play and has no advertising; tips through Ko-fi are optional and only help cover running costs. If you are a
           rights holder and have a concern, please contact{" "}
           <a href="mailto:mark@wickensonline.co.uk">mark@wickensonline.co.uk</a> and it will be addressed
           promptly, including by removal if requested.

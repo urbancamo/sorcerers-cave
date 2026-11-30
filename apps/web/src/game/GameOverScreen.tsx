@@ -4,6 +4,7 @@ import { LeaderboardPanel } from "./HighScores";
 import { downloadLog, type GameLog } from "./gameLog";
 import { DiceRoll } from "./DiceRoll";
 import { HelpButton } from "../manual/HelpButton";
+import { SupportLink } from "./SupportLink";
 
 const OUTCOME: Record<number, string> = {
   [GS_ESCAPED]: "Your party escaped the cave!",
@@ -201,6 +202,7 @@ export function GameOverScreen({
         )}
 
         <button className="scv-primary" onClick={onNewGame}>{newGameLabel ?? "New game"}</button>
+        <p className="scv-go-support">Enjoyed the expedition? <SupportLink>Buy the developer a coffee on Ko-fi</SupportLink></p>
       </section>
     </>
   );
