@@ -11,6 +11,10 @@ const dest = resolve(here, "../public/assets");
 
 // A `vercel --prod` upload leaves out docs/ (.vercelignore) and brings the local public/assets instead: nothing to copy, keep that.
 if (!existsSync(resolve(src, "manifest.json"))) {
+  if (!existsSync(resolve(dest, "cards")) || readdirSync(resolve(dest, "cards")).length === 0) {
+    console.error("No game images: docs/assets is missing and public/assets is empty (check .vercelignore).");
+    process.exit(1);
+  }
   console.log("No docs/assets here; keeping the existing public/assets.");
   process.exit(0);
 }
