@@ -1,169 +1,89 @@
-# Splitting the dev and production backends
+# Environments: production and dev
 
-Status: **a plan, not yet carried out.** Written 2026-11-13.
+Status: **being set up, 2026-11-29.** The Convex side is done; the steps marked *to do* below remain. Until the cut-over the live
+site still runs on the dev backend.
 
-## Where we are
+## The two environments
 
-| | Local dev | Live site (`vercel --prod`) |
+| | Production | Dev |
 |---|---|---|
-| Front end | Vite on localhost | Vercel project `web`, sorcerers-cave.vercel.app |
-| Backend it talks to | `dev:animated-ptarmigan-315` (`apps/web/.env.local`) | **the same** `animated-ptarmigan-315` (its URL is baked into the live JS bundle) |
+| Git branch | `main` | `dev` |
+| Deployed by | hand: `vercel --prod` | automatically, on every push to `dev` |
+| Vercel | Production environment, https://sorcerers-cave.vercel.app | Preview environment, scoped to the `dev` branch |
+| Convex | **prod** deployment `greedy-cheetah-758` | **dev** deployment `animated-ptarmigan-315` |
+| Data | started clean (2026-11-29) | everything from before the split: test games, scores, story prompts |
+| Used by | players | the dev site, and local dev (`npx convex dev`, `.env.local`) |
 
-- The Vercel build command (root `vercel.json`) runs `npx convex deploy --cmd-url-env-var-name VITE_CONVEX_URL ...`. `convex deploy`
-  uses the `CONVEX_DEPLOY_KEY` environment variable to pick the deployment, and it hands that deployment's URL to the front end build.
-  The live bundle has the dev URL, so the key on the Vercel project is for the **dev** deployment.
-- `npx convex dev` pushes the working tree to the same deployment all the time. A schema or function change therefore reaches the
-  live site's backend before the matching front end is deployed.
-- A second Convex deployment exists (the one the CLI reaches with `--prod`). Nothing uses it. It is stale: older functions, an empty
-  `highScores` table, its own environment variables.
+The Vercel project is `sorcerers-cave` (root directory = repo root). The old `web` project was deleted.
 
-## Where we want to be
+### How a build picks its backend
 
-| | Backend | Reached by |
-|---|---|---|
-| Local dev, and `convex dev` | `dev:animated-ptarmigan-315` | your machine only |
-| Live site | a **production** deployment | `vercel --prod` (Vercel Production environment) |
-| Vercel previews (optional) | a throwaway preview deployment per branch | Vercel Preview environment |
+The root `vercel.json` build command runs `npx convex deploy`, which deploys the functions to whichever Convex deployment its
+`CONVEX_DEPLOY_KEY` names and passes that deployment's URL to the front-end build as `VITE_CONVEX_URL`. So each Vercel environment
+gets its backend from its own key:
 
-After the split, `convex dev` can no longer touch what players use; production changes only when you run `vercel --prod`.
+- **Production:** a Convex **prod** deploy key.
+- **Preview, branch `dev` only:** a Convex **dev** deploy key for `animated-ptarmigan-315`.
 
-## Before you start: decide about the data
+The Convex CLI refuses a prod key in a non-production build, so the dev site cannot deploy to production by mistake.
 
-The live site's data (games, high scores, game stats, users) all sits in the dev deployment today. Two options:
+`vercel.json`'s `git.deploymentEnabled` (`"**": false, "dev": true`) means only pushes to `dev` deploy. Pushes to `main` and feature
+branches do not, so production still changes only with `vercel --prod`.
 
-- **A. Start production empty.** Simplest and cleanest: no dev and test games, no test bug reports. Players lose their saved games and
-  the high-score table starts again (the 221 and any others would have to be re-added by hand).
-- **B. Copy dev into production.** Keeps high scores, saved games, game stats and user accounts (the admin logins keep their passwords).
-  It also copies dev and test junk (test games, bug reports). Either way, players' **sessions end** (see step 5), so an anonymous
-  player's in-progress game can only be resumed by its four-letter code.
+## Production settings (Convex `--prod`)
 
-Pick one before step 5. Choose a quiet time for the cutover.
+| Variable | Value |
+|---|---|
+| `JWT_PRIVATE_KEY`, `JWKS` | production's own RS256 pair, separate from dev's (checked 2026-11-29: the pair matches) |
+| `SITE_URL` | `https://sorcerers-cave.vercel.app` |
+| `FORCED_REDRAW_ENABLED`, `REVISED_COMBAT_ENABLED`, `SORCERER_TELEPORT_ENABLED`, `TRAP_RULES_ENABLED` | `1`, as on dev |
+| `GITHUB_ISSUES_TOKEN` | the same token as dev (bug reports file GitHub issues) |
+| `ANTHROPIC_API_KEY` | *to do*: needed for the name check and the short stories |
 
-## Steps
+Settings kept in the database start at their defaults on production: the admin System tab's Multiplayer switch (off), the story
+spending caps, and the story prompt (the built-in default; dev's edited versions 1-4 were not copied).
 
-### 1. Find the production deployment
+## To do
 
-In the Convex dashboard, open the `sorcerers-cave` project and its **Production** deployment (the one the CLI reaches with `--prod`).
-Note its URL (`https://<name>.<region>.convex.cloud`). If you would rather start from a fresh one than reuse that stale one, create a
-new production deployment in the dashboard and use that instead.
+1. **GitHub access for Vercel.** `vercel git connect` failed: install the Vercel GitHub app on the `urbancamo` account (or give it this
+   repo), then run `vercel git connect` from the repo root.
+2. **Deploy keys.** In the Convex dashboard generate a deploy key for the **prod** deployment and one for the **dev** deployment
+   (Deployment settings → Deploy keys). Then, from the repo root:
+   ```bash
+   vercel env rm CONVEX_DEPLOY_KEY production       # the old key, which points at dev
+   vercel env add CONVEX_DEPLOY_KEY production      # paste the prod key
+   vercel env add CONVEX_DEPLOY_KEY preview dev     # paste the dev key, for the dev branch only
+   ```
+3. **`ANTHROPIC_API_KEY` on production:** `cd apps/web && npx convex env set ANTHROPIC_API_KEY --prod -- '<key>'`.
+4. **An administrator on production:**
+   `npx convex run admin:seedUser '{"username":"<name>","password":"<password>","roles":["SYSTEM"]}' --prod`
+   (the password lands in your shell history; change it after signing in).
+5. **Cut over:** `vercel --prod`. Every player starts afresh: no old scores, saved games or sign-ins. Check that the live bundle names
+   the prod deployment:
+   ```bash
+   curl -s https://sorcerers-cave.vercel.app/ | grep -o 'assets/[^"]*\.js' | head -1
+   curl -s https://sorcerers-cave.vercel.app/<that file> | grep -o 'https://[a-z0-9-]*\.[a-z0-9-]*\.convex\.cloud' | sort -u
+   ```
+   Then sign in at `/login`, set the Multiplayer switch as you want it, and play a game to the end.
+6. **The dev site:** push to `dev` and check the deployment builds. Optionally give it a stable address (Vercel → Domains → assign a
+   domain to the `dev` branch); otherwise use Vercel's branch address, `sorcerers-cave-git-dev-agilemindswork.vercel.app`. Vercel's
+   Deployment Protection asks for a Vercel login on Preview addresses by default, so testers without a Vercel account cannot open it
+   unless that is changed.
 
-### 2. Give production its own environment variables
-
-Set these on **production** (`--prod`). Nothing is copied automatically from dev.
-
-| Variable | Value | Why |
-|---|---|---|
-| `JWT_PRIVATE_KEY`, `JWKS` | a **new** RS256 keypair (below) | sign-in tokens; production must not share dev's keys |
-| `SITE_URL` | `https://sorcerers-cave.vercel.app` | the site's own address, used by Convex Auth |
-| `FORCED_REDRAW_ENABLED` | `1` | matches dev, so games play the same |
-| `SORCERER_TELEPORT_ENABLED` | `1` | matches dev |
-| `TRAP_RULES_ENABLED` | `1` | matches dev |
-| `GITHUB_ISSUES_TOKEN`, `GITHUB_ISSUES_REPO` | the same token and repo as dev | the bug-report icon files GitHub issues |
-
-Not needed: `TEST_MODE_SECRET` (retired), `REVISED_COMBAT_ENABLED` (on by default now; set `0` only to turn it off),
-`STRANGER_STRATEGY` (leave unset), `CONVEX_SITE_URL` (the deployment injects it).
-
-Generate the keypair once (Node, with `jose` available, for example from `apps/web`):
-
-```js
-import { exportJWK, exportPKCS8, generateKeyPair } from "jose";
-const keys = await generateKeyPair("RS256", { extractable: true });
-const privateKey = await exportPKCS8(keys.privateKey);
-const publicKey = await exportJWK(keys.publicKey);
-console.log(`JWT_PRIVATE_KEY=${privateKey.trimEnd().replace(/\n/g, " ")}`);
-console.log(`JWKS=${JSON.stringify({ keys: [{ use: "sig", ...publicKey }] })}`);
-```
-
-Then set the values (`--` stops the key's leading dashes being read as options):
-
-```bash
-cd apps/web
-npx convex env set JWT_PRIVATE_KEY --prod -- "<the private key, on one line>"
-npx convex env set JWKS --prod -- '<the JWKS json>'
-npx convex env set SITE_URL https://sorcerers-cave.vercel.app --prod
-npx convex env set FORCED_REDRAW_ENABLED 1 --prod
-npx convex env set SORCERER_TELEPORT_ENABLED 1 --prod
-npx convex env set TRAP_RULES_ENABLED 1 --prod
-# GITHUB_ISSUES_TOKEN / GITHUB_ISSUES_REPO likewise
-npx convex env list --prod        # check
-```
-
-Do not paste the private key into chat or commit it.
-
-### 3. Deploy the code to production
-
-```bash
-cd apps/web
-git checkout main && git pull
-npx convex deploy                 # asks you to confirm the production deployment; read the URL it prints
-```
-
-In the dashboard, check that the functions and the schema are there (`settings`, `adminUsers`, `analytics`, `highScores`, ...).
-
-### 4. Create an administrator on production (option A only)
-
-Option B copies the existing admin accounts, so skip this.
-
-```bash
-npx convex run admin:seedUser '{"username":"<name>","password":"<a new password>","roles":["SYSTEM"]}' --prod
-```
-
-The password lands in your shell history; use a one-off password and change it. Then sign in at `<site>/login` once step 7 is done.
-
-### 5. Copy the data across (option B only)
-
-```bash
-npx convex export --path dev-backup.zip              # from the dev deployment
-npx convex import --prod --replace-all dev-backup.zip
-```
-
-- `--replace-all` wipes production first. Check the prompt names the production deployment.
-- Production signs tokens with the new keys from step 2, so **every existing session stops working**. Admin users sign in again with the
-  same passwords. Anonymous players get a new anonymous identity and can resume a saved game only with its four-letter code.
-- Delete test games and bug reports afterwards in the dashboard if you do not want them.
-
-### 6. Point Vercel at production
-
-1. In the production deployment's dashboard: **Settings → URL & Deploy Key → Production deploy key**. Copy it.
-2. In Vercel: **Project `web` → Settings → Environment Variables**. Set `CONVEX_DEPLOY_KEY` to that key, scoped to **Production only**.
-3. For previews, either:
-   - add a Convex **Preview deploy key** scoped to **Preview** only (each preview branch then gets its own throwaway backend), or
-   - leave `CONVEX_DEPLOY_KEY` unset for Preview, so a preview build fails rather than touching real data.
-   Do not leave the old dev key on Preview or Production.
-
-### 7. Deploy the front end and check it
-
-```bash
-vercel --prod
-```
-
-Check that the live bundle now names the **production** deployment, not `animated-ptarmigan-315`:
-
-```bash
-curl -s https://sorcerers-cave.vercel.app/ | grep -o 'assets/main-[^"]*\.js'
-curl -s https://sorcerers-cave.vercel.app/assets/<that file> | grep -o 'https://[a-z0-9-]*\.[a-z0-9-]*\.convex\.cloud'
-```
-
-Then try: the welcome page loads, a game can be started and saved, `/login` works, and the System tab shows Multiplayer **OFF** (it is a
-new database, or a copy with the switch at its dev value, so check). Turn Multiplayer on if you want it, and play a solo game to the end
-and save the score.
-
-### 8. Tidy up
-
-- `.env.local` stays as it is: local dev and `convex dev` use the dev deployment only.
-- Optional: in `turbo.json`, add `"globalPassThroughEnv": ["CONVEX_DEPLOY_KEY"]` to silence Turbo's warning about the unlisted variable.
-- Update `apps/web/OPTIONS.md` and the README so they say which deployment each command targets (`--prod` means production now).
-- Rollback, if it goes wrong: set `CONVEX_DEPLOY_KEY` on Vercel back to the old dev key and run `vercel --prod` again. Dev still holds the
-  old data (it is not changed by this plan).
+Rollback, if the cut-over goes wrong: put the old dev key back on Production and run `vercel --prod`. Dev still holds all the old data.
 
 ## Working in the new setup
 
 | I want to... | Do this |
 |---|---|
-| try a change | `convex dev` and the local front end (dev backend only) |
-| release | merge to `main`, then `vercel --prod` (runs `convex deploy` to production, then builds the front end) |
-| change a production environment variable | `npx convex env set NAME value --prod` |
-| look at production data | `npx convex data <table> --prod` (run it yourself; my tooling blocks production reads) |
+| try a change locally | `npx convex dev` and the local front end (dev backend) |
+| put a change on the dev site | merge it into `dev` and push |
+| release | merge `dev` (or the branch) into `main`, then `vercel --prod` |
+| change a production setting | `npx convex env set NAME value --prod` |
+| look at production data | `npx convex data <table> --prod` |
 
-Because production only changes on release, a schema or function change should still be compatible with the front end that is
-live while it deploys: add optional fields and new functions first, remove old ones in a later release.
+`npx convex dev` and a push to `dev` both deploy to the dev backend, so whichever ran last is what the dev site runs.
+
+Production only changes on release, and the backend deploys a moment before the new front end goes live, so a schema or function
+change must work with the front end that is live meanwhile: add optional fields and new functions first, remove old ones in a later
+release.

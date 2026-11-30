@@ -8,9 +8,9 @@ runtime environment), never in a project file — set and read with `npx convex 
 `VITE_`-prefixed name (a `VITE_` var is bundled into the client and readable in browser devtools —
 the opposite of what a server-only option needs).
 
-Local dev and production are **independent deployments** with independent values — set locally by
-default, add `--prod` to target production. See the root [`README.md`](../README.md#deployment-vercel--convex)
-for how the two deployments relate.
+Dev (`animated-ptarmigan-315`: local dev and the dev site) and production (`greedy-cheetah-758`: the live site) are **independent
+deployments** with independent values — set on dev by default, add `--prod` to target production. See
+[`docs/deployment/split-dev-and-production.md`](../docs/deployment/split-dev-and-production.md) for how the environments relate.
 
 ## `FORCED_REDRAW_ENABLED`
 
@@ -234,7 +234,7 @@ npx convex env set GITHUB_ISSUES_TOKEN <token>          # local dev
 npx convex env set GITHUB_ISSUES_TOKEN <token> --prod   # production
 ```
 
-Local dev and production currently share one Convex backend, so a report filed while testing lands in the real repository too.
+Dev and production use the same token and repository, so a report filed on the dev site or locally lands in the real repository too.
 File test reports from a Test Mode game (labelled `test-mode`) and close them afterwards.
 
 ## Rate limits (admin System tab)
