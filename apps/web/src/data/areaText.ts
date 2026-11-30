@@ -11,7 +11,8 @@ const SPECIAL_TEXT: Record<number, string> = {
   3: 'A pit of vipers. Crossing it is dangerous unless the vipers are lulled. Exits: {exits}.',
   4: 'A tomb. Exits: {exits}.',
   5: 'A great hall. Exits: {exits}.',
-  6: 'A chasm splits this chamber. You may cross on the reachable side, or descend. Exits: {exits}.',
+  // No list of exits: whatever doorways the card shows, the only ways on are back out and down (chasmMoveAllowed, issue #138).
+  6: 'A chasm splits this chamber. You cannot cross it: you may only go back the way you came, or descend into the chasm.',
   7: 'A bell rope hangs here. Pulling it stirs the cave. Exits: {exits}.',
   8: 'A lair. Exits: {exits}.',
   9: 'Dark water churns here. The exits are {exits}, but crossing the shallows risks the pull of the whirlpool.',
