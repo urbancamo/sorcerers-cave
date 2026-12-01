@@ -5,26 +5,24 @@
  "variants": {
   "extensionKit": true
  },
- "seed": 340293,
+ "seed": 76206,
  "picks": [
-  2,
-  7,
-  7
+  18
  ],
- "score": 484,
- "item": 24309,
+ "score": 473,
+ "item": 85070,
  "search": {
   "weights": {
-   "power": 1.68,
-   "areas": 0.5,
-   "deck": 9.77,
-   "sibyl": 300,
+   "power": 3.73,
+   "areas": 0.3,
+   "deck": 7.6,
+   "sibyl": 40,
    "killBonus": 3000,
-   "home": 1.62
+   "home": 1
   },
-  "exitAfter": 200,
+  "exitAfter": 0,
   "beamWidth": 16,
-  "maxSteps": 1000,
+  "maxSteps": 600,
   "killFirst": true
  },
  "actions": [
@@ -33,39 +31,22 @@
    "dir": 1
   },
   {
+   "type": "withdraw"
+  },
+  {
    "type": "move",
-   "dir": 1
+   "dir": 2
   },
   {
    "type": "test"
   },
   {
    "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 2
+   "dir": 3
   },
   {
    "type": "move",
    "dir": 4
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 1
   },
   {
    "type": "move",
@@ -76,18 +57,6 @@
    "dir": 2
   },
   {
-   "type": "move",
-   "dir": 3
-  },
-  {
-   "type": "move",
-   "dir": 6
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
    "type": "withdraw"
   },
   {
@@ -95,7 +64,16 @@
    "dir": 4
   },
   {
-   "type": "withdraw"
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 4
   },
   {
    "type": "move",
@@ -107,117 +85,48 @@
   },
   {
    "type": "test"
-  },
-  {
-   "type": "move",
-   "dir": 3
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 2,
-   "mi": 0
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 0
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 0
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 3
-  },
-  {
-   "type": "setBorne",
-   "mi": 3,
-   "idx": 0,
-   "borne": true
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 3
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 1,
-   "mi": 1
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 6
-  },
-  {
-   "type": "openChest"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "attack"
   },
   {
    "type": "resolveRound",
    "matches": [
     {
      "front": [
-      6,
+      1,
       0
-     ],
-     "backers": [
-      3
-     ],
-     "strangers": [
-      0
-     ]
-    },
-    {
-     "front": [
-      4
      ],
      "backers": [],
      "strangers": [
-      1
+      0
      ]
     }
    ]
   },
   {
+   "type": "retreat",
+   "dir": 1
+  },
+  {
+   "type": "drawFromWell"
+  },
+  {
    "type": "takeTreasure",
-   "ti": 1,
+   "ti": 0,
    "mi": 0
   },
   {
-   "type": "retakeDropped"
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "withdraw"
+  },
+  {
+   "type": "move",
+   "dir": 4
   },
   {
    "type": "takeTreasure",
@@ -227,7 +136,7 @@
   {
    "type": "takeTreasure",
    "ti": 0,
-   "mi": 0
+   "mi": 1
   },
   {
    "type": "setBorne",
@@ -240,12 +149,22 @@
    "dir": 1
   },
   {
+   "type": "leaveTreasure"
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "leaveTreasure"
+  },
+  {
    "type": "move",
    "dir": 1
   },
   {
    "type": "move",
-   "dir": 1
+   "dir": 4
   },
   {
    "type": "test"
@@ -257,6 +176,257 @@
   },
   {
    "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "withdraw"
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 1,
+   "mi": 2
+  },
+  {
+   "type": "leaveTreasure"
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 2
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "move",
+   "dir": 6
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "test"
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 3
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 2
+  },
+  {
+   "type": "setBorne",
+   "mi": 2,
+   "idx": 3,
+   "borne": true
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "chooseQuarrel",
+   "members": [
+    0,
+    2
+   ]
+  },
+  {
+   "type": "test"
+  },
+  {
+   "type": "resolveRound",
+   "matches": [
+    {
+     "front": [
+      0
+     ],
+     "backers": [],
+     "strangers": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 1
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 1,
+   "mi": 3
+  },
+  {
+   "type": "leaveTreasure"
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "test"
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 3
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "test"
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "attack"
+  },
+  {
+   "type": "resolveRound",
+   "matches": [
+    {
+     "front": [
+      0
+     ],
+     "backers": [],
+     "strangers": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 2,
+   "mi": 0
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 1,
+   "mi": 4
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 4
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 5
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 7
+  },
+  {
+   "type": "setBorne",
+   "mi": 0,
+   "idx": 0,
+   "borne": true
+  },
+  {
+   "type": "move",
    "dir": 1
   },
   {
@@ -272,20 +442,54 @@
    "dir": 1
   },
   {
-   "type": "descendChasm"
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "withdraw"
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "move",
+   "dir": 1
   },
   {
    "type": "test"
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 3
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 1,
-   "mi": 1
   },
   {
    "type": "takeTreasure",
@@ -293,505 +497,12 @@
    "mi": 0
   },
   {
-   "type": "leaveTreasure"
-  },
-  {
-   "type": "setBorne",
-   "mi": 1,
-   "idx": 1,
-   "borne": true
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "enterCrypt"
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 4
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
    "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
+   "dir": 2
   },
   {
    "type": "move",
-   "dir": 4
+   "dir": 2
   },
   {
    "type": "test"
@@ -801,62 +512,23 @@
    "matches": [
     {
      "front": [
-      0,
-      1
+      2,
+      3
      ],
-     "backers": [],
+     "backers": [
+      0,
+      6,
+      8,
+      9,
+      10
+     ],
      "strangers": [
-      2
+      1
      ]
     },
     {
      "front": [
-      2
-     ],
-     "backers": [],
-     "strangers": [
-      3
-     ]
-    }
-   ]
-  },
-  {
-   "type": "resolveRound",
-   "matches": [
-    {
-     "front": [
-      0,
-      1
-     ],
-     "backers": [],
-     "strangers": [
-      2
-     ]
-    }
-   ]
-  },
-  {
-   "type": "resolveRound",
-   "matches": [
-    {
-     "front": [
-      0,
-      1
-     ],
-     "backers": [],
-     "strangers": [
-      0
-     ]
-    }
-   ]
-  },
-  {
-   "type": "resolveRound",
-   "matches": [
-    {
-     "front": [
-      0,
-      1
+      7
      ],
      "backers": [],
      "strangers": [
@@ -869,131 +541,9 @@
    "type": "retakeDropped"
   },
   {
-   "type": "leaveTreasure"
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 2,
-   "mi": 3
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 3,
-   "mi": 4
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 3,
-   "mi": 4
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 4
-  },
-  {
    "type": "takeTreasure",
    "ti": 1,
-   "mi": 0
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 0
-  },
-  {
-   "type": "setBorne",
-   "mi": 0,
-   "idx": 7,
-   "borne": true
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "chooseQuarrel",
-   "members": [
-    5,
-    6
-   ]
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 0
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 3
-  },
-  {
-   "type": "setBorne",
-   "mi": 0,
-   "idx": 9,
-   "borne": true
-  },
-  {
-   "type": "useArtifact",
-   "artifact": 4,
-   "dir": 5
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "move",
-   "dir": 5
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 5
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "move",
-   "dir": 3
-  },
-  {
-   "type": "move",
-   "dir": 6
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "test"
+   "mi": 7
   },
   {
    "type": "takeTreasure",
@@ -1006,72 +556,63 @@
   },
   {
    "type": "move",
-   "dir": 2
+   "dir": 4
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 4
   },
   {
    "type": "test"
   },
   {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "leaveTreasure"
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "attack"
-  },
-  {
-   "type": "resolveRound",
-   "matches": [
-    {
-     "front": [
-      5,
-      11
-     ],
-     "backers": [
-      3,
-      7,
-      9,
-      10
-     ],
-     "strangers": [
-      1
-     ]
-    },
-    {
-     "front": [
-      0
-     ],
-     "backers": [],
-     "strangers": [
-      0
-     ]
-    }
-   ]
-  },
-  {
-   "type": "retakeDropped"
+   "type": "takeTreasure",
+   "ti": 1,
+   "mi": 0
   },
   {
    "type": "takeTreasure",
    "ti": 0,
-   "mi": 5
+   "mi": 0
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 9
+  },
+  {
+   "type": "setBorne",
+   "mi": 0,
+   "idx": 2,
+   "borne": true
   },
   {
    "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "withdraw"
+   "dir": 4
   },
   {
    "type": "move",
    "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 3
+  },
+  {
+   "type": "move",
+   "dir": 4
+  },
+  {
+   "type": "useArtifact",
+   "artifact": 5
   },
   {
    "type": "test"
@@ -1082,17 +623,83 @@
    "mi": 0
   },
   {
+   "type": "useArtifact",
+   "artifact": 4,
+   "dir": 5
+  },
+  {
    "type": "move",
    "dir": 1
   },
   {
    "type": "move",
-   "dir": 1
+   "dir": 2
+  },
+  {
+   "type": "useArtifact",
+   "artifact": 5,
+   "target": 0
   },
   {
    "type": "takeTreasure",
-   "ti": 2,
-   "mi": 5
+   "ti": 0,
+   "mi": 3
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 10
+  },
+  {
+   "type": "setBorne",
+   "mi": 3,
+   "idx": 3,
+   "borne": true
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 2
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "move",
+   "dir": 5
+  },
+  {
+   "type": "test"
+  },
+  {
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 11
+  },
+  {
+   "type": "move",
+   "dir": 1
+  },
+  {
+   "type": "test"
+  },
+  {
+   "type": "resolveRound",
+   "matches": [
+    {
+     "front": [
+      0
+     ],
+     "backers": [],
+     "strangers": [
+      0
+     ]
+    }
+   ]
   },
   {
    "type": "takeTreasure",
@@ -1110,53 +717,21 @@
   },
   {
    "type": "move",
-   "dir": 1
+   "dir": 2
   },
   {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "attack"
-  },
-  {
-   "type": "resolveRound",
-   "matches": [
-    {
-     "front": [
-      5,
-      11
-     ],
-     "backers": [
-      3,
-      7,
-      9,
-      10,
-      16
-     ],
-     "strangers": [
-      0
-     ]
-    }
-   ]
+   "type": "useArtifact",
+   "artifact": 19
   },
   {
    "type": "takeTreasure",
    "ti": 0,
-   "mi": 0
-  },
-  {
-   "type": "retakeDropped"
-  },
-  {
-   "type": "takeTreasure",
-   "ti": 0,
-   "mi": 0
+   "mi": 14
   },
   {
    "type": "setBorne",
-   "mi": 0,
-   "idx": 13,
+   "mi": 14,
+   "idx": 0,
    "borne": true
   },
   {
@@ -1168,58 +743,6 @@
   },
   {
    "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "move",
-   "dir": 5
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "move",
    "dir": 1
   },
   {
@@ -1229,9 +752,6 @@
   {
    "type": "move",
    "dir": 1
-  },
-  {
-   "type": "withdraw"
   },
   {
    "type": "move",
@@ -1242,27 +762,6 @@
    "dir": 3
   },
   {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "drawFromWell"
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "withdraw"
-  },
-  {
-   "type": "move",
-   "dir": 2
-  },
-  {
    "type": "test"
   },
   {
@@ -1270,21 +769,7 @@
    "matches": [
     {
      "front": [
-      1
-     ],
-     "backers": [],
-     "strangers": [
       0
-     ]
-    }
-   ]
-  },
-  {
-   "type": "resolveRound",
-   "matches": [
-    {
-     "front": [
-      1
      ],
      "backers": [],
      "strangers": [
@@ -1296,60 +781,28 @@
   {
    "type": "takeTreasure",
    "ti": 0,
-   "mi": 1
-  },
-  {
-   "type": "move",
-   "dir": 1
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "move",
-   "dir": 1
+   "mi": 11
   },
   {
    "type": "move",
    "dir": 2
   },
   {
-   "type": "move",
-   "dir": 3
-  },
-  {
-   "type": "move",
-   "dir": 3
-  },
-  {
-   "type": "move",
-   "dir": 6
+   "type": "takeTreasure",
+   "ti": 0,
+   "mi": 0
   },
   {
    "type": "move",
    "dir": 1
-  },
-  {
-   "type": "move",
-   "dir": 4
-  },
-  {
-   "type": "test"
-  },
-  {
-   "type": "move",
-   "dir": 2
   },
   {
    "type": "move",
    "dir": 5
+  },
+  {
+   "type": "move",
+   "dir": 2
   },
   {
    "type": "exitCave"
@@ -1357,98 +810,110 @@
  ],
  "budget": {
   "run": {
-   "startedAt": "2026-11-11T22:44:01Z",
+   "startedAt": "2026-11-30T22:46:32Z",
    "hours": 7,
-   "endsAtEpoch": 1794462241,
-   "shards": 10,
+   "endsAtEpoch": 1796103992,
+   "shards": 12,
    "salt": 1,
-   "engineCommit": "6afea79",
-   "engineFingerprint": "93c4ba8c1e51",
+   "engineCommit": "efdee7e",
+   "engineFingerprint": "d269fd1fbbcd",
    "uncommittedEngineFiles": 0,
-   "machine": "Darwin 27.0.0 arm64, 14 cores"
+   "machine": "Darwin 27.2.0 arm64, 14 cores"
   },
   "perShard": [
    {
     "shard": 0,
-    "items": 8374,
+    "items": 7825,
     "firstItem": 0,
-    "lastItem": 83730
+    "lastItem": 93888
    },
    {
     "shard": 1,
-    "items": 8291,
+    "items": 7946,
     "firstItem": 1,
-    "lastItem": 82901
+    "lastItem": 95341
    },
    {
     "shard": 2,
-    "items": 8210,
+    "items": 7898,
     "firstItem": 2,
-    "lastItem": 82092
+    "lastItem": 94766
    },
    {
     "shard": 3,
-    "items": 8251,
+    "items": 7851,
     "firstItem": 3,
-    "lastItem": 82503
+    "lastItem": 94203
    },
    {
     "shard": 4,
-    "items": 8221,
+    "items": 7854,
     "firstItem": 4,
-    "lastItem": 82204
+    "lastItem": 94240
    },
    {
     "shard": 5,
-    "items": 8246,
+    "items": 7958,
     "firstItem": 5,
-    "lastItem": 82455
+    "lastItem": 95489
    },
    {
     "shard": 6,
-    "items": 8222,
+    "items": 7849,
     "firstItem": 6,
-    "lastItem": 82216
+    "lastItem": 94182
    },
    {
     "shard": 7,
-    "items": 8473,
+    "items": 7994,
     "firstItem": 7,
-    "lastItem": 84727
+    "lastItem": 95923
    },
    {
     "shard": 8,
-    "items": 8277,
+    "items": 7854,
     "firstItem": 8,
-    "lastItem": 82768
+    "lastItem": 94244
    },
    {
     "shard": 9,
-    "items": 8308,
+    "items": 7911,
     "firstItem": 9,
-    "lastItem": 83079
+    "lastItem": 94929
+   },
+   {
+    "shard": 10,
+    "items": 7926,
+    "firstItem": 10,
+    "lastItem": 95110
+   },
+   {
+    "shard": 11,
+    "items": 7979,
+    "firstItem": 11,
+    "lastItem": 95747
    }
   ],
   "salt": 1,
-  "searches": 82873,
-  "searchesThatEscaped": 4844,
-  "statesExpanded": 2273133434,
-  "cpuHours": 70,
+  "searches": 94845,
+  "searchesThatEscaped": 5540,
+  "statesExpanded": 2563338484,
+  "cpuHours": 83.99,
   "byRules": [
    {
     "rules": "base",
-    "searches": 11821,
-    "best": 380
+    "searches": 13525,
+    "best": 387
    },
    {
     "rules": "kit",
-    "searches": 23684,
-    "best": 460
+    "searches": 27138,
+    "best": 473
    },
    {
     "rules": "kit+sibyl",
-    "searches": 47368,
-    "best": 448
+    "searches": 54182,
+    "best": 462
    }
   ]
  }
