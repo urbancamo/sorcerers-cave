@@ -64,10 +64,12 @@ export function useDispatchWithRolls<S = unknown>(
 
   // Dismissals release the presentation hold only once NOTHING remains on top of it: a Trap
   // move can carry both a dice view and notices; the backdrop stays until both are gone.
+  // A roll that has another behind it (`next`) gives way to that one, and the hold stays.
   const clearRoll = useCallback(() => {
+    if (roll?.next) { setRoll(roll.next); return; }
     setRoll(null);
     setNotices((ns) => { if (ns === null) setHeldState(null); return ns; });
-  }, []);
+  }, [roll]);
   const clearNotices = useCallback(() => {
     setNotices(null);
     setRoll((r) => { if (r === null) setHeldState(null); return r; });
