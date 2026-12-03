@@ -32,7 +32,9 @@ select optgroup { color: #1b1b22; background-color: var(--parchment); }
      content: pinned to the viewport with overflow-y:auto. `safe center` keeps menus centred when
      they fit but top-aligns (so nothing is clipped) and scrolls when taller than the viewport —
      e.g. when zoomed in. The in-game HUD is position:fixed, so it's unaffected. */
-  height: 100vh;
+  /* `dvh` is the height actually on screen. On an iPad `100vh` can be taller than that, so the page itself could pan behind
+     this scroller, and it took two drags to get back to the top. */
+  height: 100dvh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

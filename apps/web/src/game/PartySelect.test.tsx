@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen, fireEvent, within, waitFor } from "@testing-library/react";
 import { ConvexError } from "convex/values";
 import { describe, it, expect, vi } from "vitest";
@@ -282,5 +284,15 @@ describe("PartySelect help in the multiplayer draft", () => {
     render(<PartySelect onConfirm={() => {}} lockedColor="blue" stock={{ 6: 1 }} />);
     fireEvent.click(screen.getByRole("button", { name: "Help with choosing a party" }));
     expect(screen.getByTestId("help-popover")).toHaveTextContent(/one shared pack/);
+  });
+});
+
+// jsdom lays nothing out, so this pins the rule itself. On an iPad `100vh` can be taller than what is on screen, which left the
+// party screen needing two drags to get back to the top: the shell must be as tall as the visible area.
+describe('menu screen height', () => {
+  it('follows the visible viewport, not 100vh', () => {
+    const css = readFileSync(resolve(__dirname, '../styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = /^\.scv-shell \{([^}]*)\}/m.exec(css)![1]!;
+    expect([...rule.matchAll(/(?<![-\w])height:\s*([^;]+);/g)].map((m) => m[1])).toEqual(['100dvh']);
   });
 });
