@@ -296,3 +296,14 @@ describe('menu screen height', () => {
     expect([...rule.matchAll(/(?<![-\w])height:\s*([^;]+);/g)].map((m) => m[1])).toEqual(['100dvh']);
   });
 });
+
+// Safari 16 (an iPad on iPadOS 16.5) sized a card's row from its picture while sizing the whole grid without it, so the last
+// card ran over the party colours and the start button. The picture must take no part in layout: the box's aspect ratio sizes it.
+describe('creature card art', () => {
+  it('lays the picture over its box, so only the box sets the card height', () => {
+    const css = readFileSync(resolve(__dirname, '../styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = (selector: string) => new RegExp(`^${selector.replace(/\./g, '\\.')} \\{([^}]*)\\}`, 'm').exec(css)![1]!;
+    expect(rule('.scv-card-art')).toMatch(/position:\s*relative;/);
+    expect(rule('.scv-card-art img')).toMatch(/position:\s*absolute;\s*inset:\s*0;/);
+  });
+});
