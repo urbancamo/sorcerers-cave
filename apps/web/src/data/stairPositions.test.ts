@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { stairAt } from "./stairPositions";
+import { stairAt, stairMarkerSpot } from "./stairPositions";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(readFileSync(resolve(here, "../../../../docs/assets/manifest.json"), "utf8"));
@@ -25,5 +25,24 @@ describe("stair marker positions", () => {
   it("accepts a served path and an unknown tile", () => {
     expect(stairAt("/assets/tiles/area-tile-s03-2.png", "U")).toEqual([0.35, 0.41]);
     expect(stairAt(undefined, "D")).toBeNull();
+  });
+});
+
+describe("stair marker spot", () => {
+  const gateway = tiles.find((t) => t.special !== null && t.stairUp && !stairAt(t.file, "D"))!.file;
+  it("puts only the secret stair by the door, so the Gateway's own up stair stays apart (issue #146)", () => {
+    expect(stairMarkerSpot(gateway, "D", ["D"])).toBe("door");
+    expect(stairMarkerSpot(gateway, "U", ["D"])).toBe("corner");
+  });
+  it("sends only one of two secret stairs to the door", () => {
+    expect(stairMarkerSpot(undefined, "D", ["D", "U"])).toBe("door");
+    expect(stairMarkerSpot(undefined, "U", ["D", "U"])).toBe("corner");
+  });
+  it("puts a secret up stair by the door", () => {
+    expect(stairMarkerSpot(undefined, "U", ["U"])).toBe("door");
+  });
+  it("prefers the stairwell drawn on the art", () => {
+    expect(stairMarkerSpot("area-tile-s03-2.png", "U", ["D"])).toEqual([0.35, 0.41]);
+    expect(stairMarkerSpot("area-tile-s03-2.png", "D", ["D"])).toBe("door");
   });
 });

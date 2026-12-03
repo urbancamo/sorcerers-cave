@@ -4,7 +4,7 @@ import { Reveal } from './reveal.js';
 import { spriteRotationForScreenVector } from './billboard.js';
 import { fitDistance } from './camera-fit.js';
 import { carryRowHtml, escAttr } from './rosterCarry';
-import { stairAt } from '../data/stairPositions';
+import { stairMarkerSpot } from '../data/stairPositions';
 import { keyOutsideAlpha } from './tileAlpha';
 import { showsFog, tileReplaced } from './missingTile';
 import { sealedSpaces, sealKey } from './sealing';
@@ -437,9 +437,9 @@ function refreshExitMarkers(){
     } else {
       // stair marker near a corner of the tile
       // Over the stairwell drawn on the tile's art where it is known (tiles are laid unrotated); otherwise a corner of the tile.
-      const at=a.rot?null:stairAt(tiles.get(a.tileId)?.file,m.dir);
-      // A stair with no art here is an engine-added return stair — the secret door — so its marker floats just above (north of) the door marker laid on this tile.
-      const corner=at?[(at[0]-0.5)*TILE_W,(at[1]-0.5)*TILE_D]:a.secretDoor!=null?secretDoorMarkerOffset():m.dir==='D'?[TILE_W*0.30,TILE_D*0.30]:[-TILE_W*0.30,-TILE_D*0.30];
+      const spot=stairMarkerSpot(tiles.get(a.tileId)?.file,m.dir,a.secretStairs??[],!!a.rot);
+      // A secret stair's marker floats just above (north of) the door marker laid on this tile.
+      const corner=spot==='door'?secretDoorMarkerOffset():spot==='corner'?(m.dir==='D'?[TILE_W*0.30,TILE_D*0.30]:[-TILE_W*0.30,-TILE_D*0.30]):[(spot[0]-0.5)*TILE_W,(spot[1]-0.5)*TILE_D];
       const ring=ringFlat(col,0.3,0.44);ring.rotation.x=-Math.PI/2;ring.position.y=0.06;ring.material.depthTest=false;ring.renderOrder=19;
       const spr=chevronSprite(col,true); spr.position.y=0.5;
       grp.add(ring,spr);

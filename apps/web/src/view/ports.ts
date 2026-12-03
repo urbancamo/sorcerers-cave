@@ -69,6 +69,7 @@ export interface Area {
   fogStubs?: Exits;
   destroyed: boolean;    // collapsed by an earthquake — impassable, drawn as rubble
   secretDoor: number | null; // discovery order of a secret-door stair up (0 → "A"), else null
+  secretStairs?: ('D' | 'U')[]; // which of `up`/`down` are secret stairs (added by the engine, not printed on the card), down first
 
   // PERSISTENT chamber contents — the cards laid on this area's floor.
   // This is the "AC[area]" the player sees for the rest of the game.
