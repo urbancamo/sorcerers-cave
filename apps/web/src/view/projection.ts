@@ -241,6 +241,7 @@ export function projectArea(
     fogStubs: faceDown ? fogStubsAt(pa.coord, state) : "",
     destroyed: (pa.flags & AF_DESTROYED) !== 0,
     secretDoor: pa.secretDoor ?? null,
+    secretStairs: [...(mirrored & 64 ? ["D" as const] : []), ...(mirrored & 32 ? ["U" as const] : [])],
     strangers: lanes.strangers,
     treasure: lanes.treasure,
     hazards: lanes.hazards,

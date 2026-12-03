@@ -93,6 +93,7 @@ describe("projectArea", () => {
     expect(a.down).toBe(true);       // rebuildStairs draws a connector to the area below
     expect(a.up).toBe(false);
     expect(a.secretDoor).toBe(1);    // rebuildSecretDoors lays the lettered marker
+    expect(a.secretStairs).toEqual(["D"]); // only that stair's marker goes beside the door (issue #146)
     // The mirrored stair is a connectivity link, not printed art (SC-6.1-16): tile selection ignores it,
     // so the chosen tile is the same as the un-mirrored chamber's.
     const plain = projectArea(area({ card: 31, coord: packCoord(1, 50, 49) }), 1, state, art);
