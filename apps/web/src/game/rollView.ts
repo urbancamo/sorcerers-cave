@@ -8,7 +8,8 @@ import { firedSpent } from "./hazardCard";
 export type Tone = "good" | "bad" | "neutral";
 /** `stakes`, when present, is what is riding on the roll: the overlay then opens with a "Roll the dice" button so the player
  *  throws the dice themself (the values are already decided; the click only reveals them). Without it the dice tumble at once. */
-export type RollView = { title: string; lanes: Lane[]; message: string; tone: Tone; stakes?: string; hazard?: number };
+/** `next` is the overlay to show once this one is dismissed: one action can call for several rolls (issue #145). */
+export type RollView = { title: string; lanes: Lane[]; message: string; tone: Tone; stakes?: string; hazard?: number; next?: RollView };
 
 // The Bell Rope's 2-3 "toll" band uses the design's exact foreboding wording (US-03 Feedback).
 const BELL_TOLL_TEXT = "A bell tolls once, far above — and is answered by silence. Something, somewhere, now knows you are here.";
@@ -292,14 +293,15 @@ function elixirView(events: GameEvent[]): RollView | null {
 
 const OWN_HAZARD: Record<string, number | undefined> = { Desertion: HAZARD_DESERTION, Quarrel: HAZARD_QUARREL };
 
-/** Build the dice overlay (if any) for the events an action produced — reaction, chest, casualty,
- *  Medusa, Viper, the extension kit's own roll events, else combat. */
+/** Build the dice overlays (if any) for the events an action produced: the first one, chained through `next` to any others. */
 export function rollFromEvents(events: GameEvent[]): RollView | null {
-  const view = rollFromEventsUntagged(events);
-  // Only the Desertion and Quarrel rolls are about a hazard card, and each shows its own: not one that merely fired in the same action,
-  // like the Harpies in the chamber with a Desertion, or a Quarrel on the Bell Rope's extra cards (issue #133).
-  const own = view ? OWN_HAZARD[view.title] : undefined;
-  return view && own !== undefined && firedSpent(events, own) ? { ...view, hazard: own } : view;
+  return rollViews(events).reduceRight<RollView | null>((next, view) => {
+    // Only the Desertion and Quarrel rolls are about a hazard card, and each shows its own: not one that merely fired in the same action,
+    // like the Harpies in the chamber with a Desertion, or a Quarrel on the Bell Rope's extra cards (issue #133).
+    const own = OWN_HAZARD[view.title];
+    const tagged = own !== undefined && firedSpent(events, own) ? { ...view, hazard: own } : view;
+    return next ? { ...tagged, next } : tagged;
+  }, null);
 }
 
 /** The Bell Rope's popup takes the dice, so the rolls of a Desertion or Quarrel among the two cards it draws would never be seen: the same
@@ -313,23 +315,29 @@ export function bellRopeExtraNotices(events: GameEvent[]): { text: string; tone:
   });
 }
 
-function rollFromEventsUntagged(events: GameEvent[]): RollView | null {
+/** The overlays for one action's events, in the order the engine played them. */
+function rollViews(events: GameEvent[]): RollView[] {
   const reaction = events.find((e): e is Extract<GameEvent, { type: "reaction" }> => e.type === "reaction");
   if (reaction) {
     // `certain` (bug fix 2026-08-02): the leader's hostileMax/indiffMax make `outcome` the same
     // regardless of the roll (currently only the Unicorn) — nothing worth animating a die for.
     // eventNotices.ts covers this with plain text instead, so no dice overlay at all here.
-    if (reaction.certain) return null;
+    if (reaction.certain) return [];
     const joined = events.find((e): e is Extract<GameEvent, { type: "strangersJoined" }> => e.type === "strangersJoined")?.count ?? 0;
     const pacified = events.some((e) => e.type === "pacified");
     const guarded = events.some((e) => e.type === "unicornGuards");
     const unicorn = events.some((e) => e.type === "unicornJoins") ? "joins" : events.some((e) => e.type === "unicornHangsBack") ? "hangsBack" : null;
-    return reactionView(reaction, joined, pacified, guarded, unicorn);
+    return [reactionView(reaction, joined, pacified, guarded, unicorn)];
   }
-  return (
-    chestView(events) ?? casualtyView(events) ?? medusaView(events) ?? viperView(events)
-    ?? whirlpoolView(events) ?? bellRopeView(events) ?? cryptView(events) ?? desertionView(events)
-    ?? quarrelView(events) ?? elixirView(events)
-    ?? combatView(events)
-  );
+  // These three tell the whole action themselves: the chest and the casualty take in any combat rolls, and the Bell Rope's extra cards
+  // are told by its notices (bellRopeExtraNotices).
+  const whole = chestView(events) ?? casualtyView(events) ?? bellRopeView(events);
+  if (whole) return [whole];
+  // Everything else is shown, one overlay after another: a roll must never push another out of sight (issue #145).
+  const rolled: [GameEvent["type"], (events: GameEvent[]) => RollView | null][] = [
+    ["medusaGaze", medusaView], ["viperPit", viperView], ["whirlpoolRoll", whirlpoolView], ["cryptRoll", cryptView],
+    ["desertionRoll", desertionView], ["quarrel", quarrelView], ["elixirDrunk", elixirView], ["combatRoll", combatView],
+  ];
+  const at = (type: GameEvent["type"]) => events.findIndex((e) => e.type === type);
+  return rolled.filter(([type]) => at(type) >= 0).sort(([a], [b]) => at(a) - at(b)).flatMap(([, view]) => view(events) ?? []);
 }

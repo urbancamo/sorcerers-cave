@@ -196,7 +196,7 @@ export default function GameScreen({ local = false, resume = false, onLocalExit,
   const stateRef = useRef<GameState | null>(state);
   stateRef.current = state;
   const getSnapshot = useCallback(() => stateRef.current, []);
-  const { roll, notices, celebration, clearCelebration, holding, heldState, dispatchWithRolls, holdMove, clearRoll, clearNotices } = useDispatchWithRolls(
+  const { roll, setRoll, notices, celebration, clearCelebration, holding, heldState, dispatchWithRolls, holdMove, clearRoll, clearNotices } = useDispatchWithRolls(
     // A fall or descent that happens outside a canvas move (the Trap, dealt with last, after the Ghouls fight) drops the party a level with no
     // move animation: home the camera on the new tile when it lands, as the Home button would, so only the party's level is shown.
     async (a: GameAction) => {
@@ -284,9 +284,9 @@ export default function GameScreen({ local = false, resume = false, onLocalExit,
 
   // Return to the splash screen, clearing all in-game overlays and the current game binding.
   const goHome = useCallback(() => {
-    clearRoll(); clearNotices(); setSavedCode(null); setPartyExpanded(false); setLeftSlot(null); setRightSlot(null); setSelected(null); setTestOpen(false);
+    setRoll(null); clearNotices(); setSavedCode(null); setPartyExpanded(false); setLeftSlot(null); setRightSlot(null); setSelected(null); setTestOpen(false);
     setGameId(null); setStarted(false);
-  }, [clearRoll, clearNotices]);
+  }, [setRoll, clearNotices]);
 
   // Save from the HUD (or the Test Mode panel): the state is already authoritative in Convex, so
   // this just surfaces the four-letter code (modal) and, on dismiss, returns to the menu.
@@ -299,10 +299,10 @@ export default function GameScreen({ local = false, resume = false, onLocalExit,
   // `restartStep`: null = no dialog, "ask" = the three-choice dialog, "party" = the party picker for a new party.
   const [restartStep, setRestartStep] = useState<null | "ask" | "party">(null);
   const beginTestGame = useCallback(async (picks: number[], gameColor: typeof color, variants?: { extensionKit?: boolean; sibyl?: boolean }) => {
-    clearRoll(); clearNotices(); setSelected(null);
+    setRoll(null); clearNotices(); setSelected(null);
     setGameId(await startTestGame({ seed: Date.now(), picks, color: gameColor, variants }));
     setRestartStep(null);
-  }, [startTestGame, clearRoll, clearNotices]);
+  }, [startTestGame, setRoll, clearNotices]);
   const handleSameParty = useCallback(async () => {
     const start = convexSession.start;
     if (!start) return;
@@ -433,7 +433,7 @@ export default function GameScreen({ local = false, resume = false, onLocalExit,
   // A notable feat (dragon kill, the Sorcerer, the Ruby, the Elixir) gets its own celebration AFTER the
   // result it follows (the hook only offers it once the roll and notices are dismissed).
   const overlay = roll ? (
-    <DiceRoll title={roll.title} lanes={roll.lanes} message={roll.message} tone={roll.tone} stakes={roll.stakes} hazard={roll.hazard} cards={cards ?? []} partyLeft={!!displayState.variants?.combatRevision} onContinue={clearRoll} />
+    <DiceRoll key={roll.title} title={roll.title} lanes={roll.lanes} message={roll.message} tone={roll.tone} stakes={roll.stakes} hazard={roll.hazard} cards={cards ?? []} partyLeft={!!displayState.variants?.combatRevision} onContinue={clearRoll} />
   ) : celebration ? (
     <FeatCelebration view={celebration} cards={cards ?? []} onContinue={clearCelebration} />
   ) : null;
@@ -444,7 +444,7 @@ export default function GameScreen({ local = false, resume = false, onLocalExit,
         <GameOverScreen
           state={displayState}
           // Return to the splash screen (the home / high-scores entry), not straight to party select.
-          onNewGame={() => { if (local) { onLocalExit?.(); return; } clearRoll(); clearNotices(); setGameId(null); setStarted(false); }}
+          onNewGame={() => { if (local) { onLocalExit?.(); return; } setRoll(null); clearNotices(); setGameId(null); setStarted(false); }}
           onSaveScore={displayState.testMode || !gameId ? undefined : (name) => saveScore({ gameId, name })}
           log={gameLog ?? null}
           code={code ?? gameLog?.game.code ?? null}

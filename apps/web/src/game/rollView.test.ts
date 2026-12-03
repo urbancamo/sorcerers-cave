@@ -398,3 +398,29 @@ describe("rollFromEvents: the chest Spectre's round resolved in a later step (de
     expect(v?.message).toMatch(/The Spectre disappears into the dark\.$/);
   });
 });
+
+// Issue #145: Silver, Idol, Quarrel and Desertion drawn together. Only the Desertion's dice were shown, so the leader's death went unseen.
+describe("one action, several rolls", () => {
+  const quarrel = { type: "quarrel", aId: 0, bId: 18, aRoll: 2, bRoll: 5, loserId: 0, aFs: 7, bFs: 6, aTotal: 9, bTotal: 11 } as GameEvent;
+  const desertion = { type: "desertionRoll", creatureId: 5, roll: 1, deserted: true, items: [] } as GameEvent;
+  const titles = (events: GameEvent[]) => { const out: string[] = []; for (let v = rollFromEvents(events); v; v = v.next ?? null) out.push(v.title); return out; };
+  const fired = (hazard: number) => ({ type: "hazardFired", hazard }) as GameEvent;
+
+  it("shows the Quarrel and then the Desertion, each with its own card", () => {
+    const events = [fired(HAZARD_QUARREL), quarrel, fired(HAZARD_DESERTION), desertion];
+    expect(titles(events)).toEqual(["Quarrel", "Desertion"]);
+    const first = rollFromEvents(events)!;
+    expect([first.hazard, first.next?.hazard]).toEqual([HAZARD_QUARREL, HAZARD_DESERTION]);
+  });
+
+  it("keeps the order the engine played them in, a fight round included", () => {
+    const gaze = { type: "medusaGaze", rolls: [{ creatureId: 0, roll: 5, petrified: false }] } as GameEvent;
+    const ghoul = { type: "combatRoll", party: "Hero", enemy: "Ghoul", partyRoll: 3, enemyRoll: 3, partyTotal: 6, enemyTotal: 5, result: "partyWon" } as GameEvent;
+    expect(titles([gaze, ghoul, quarrel, desertion])).toEqual(["Medusa's gaze", "The Ghouls", "Quarrel", "Desertion"]);
+  });
+
+  it("leaves a single roll alone", () => {
+    expect(titles([quarrel])).toEqual(["Quarrel"]);
+    expect(rollFromEvents([quarrel])).not.toHaveProperty("next");
+  });
+});
