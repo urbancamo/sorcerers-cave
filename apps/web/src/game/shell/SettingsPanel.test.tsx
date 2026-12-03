@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import type { GameState } from '@sorcerers-cave/engine';
@@ -62,5 +64,20 @@ describe('SettingsPanel — verbose descriptions', () => {
     render(<SettingsPanel state={state} kitActive={false} verbose={false} onVerbose={onVerbose} />);
     fireEvent.click(screen.getByLabelText('Verbose descriptions'));
     expect(onVerbose).toHaveBeenCalledWith(true);
+  });
+});
+
+// Issue #143: the OS draws a select's open list, often on white, where the inherited cream text can't be read.
+describe('SettingsPanel — open lists', () => {
+  it('gives every option its own dark-on-parchment colours', () => {
+    const css = readFileSync(resolve(__dirname, '../../styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); // comments out first
+    const style = document.head.appendChild(document.createElement('style'));
+    style.textContent = (css.match(/^[^{}\n]*\boption\b[^{}]*\{[^}]*\}/gm) ?? []).join('\n');
+    render(<SettingsPanel state={state} kitActive={false} />);
+    for (const option of screen.getAllByRole('option')) {
+      expect(getComputedStyle(option).color, option.textContent!).toBe('rgb(27, 27, 34)');
+      expect(getComputedStyle(option).backgroundColor, option.textContent!).toBe('var(--parchment)');
+    }
+    style.remove();
   });
 });

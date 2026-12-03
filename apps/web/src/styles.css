@@ -20,6 +20,12 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
+/* A select's open list is drawn by the OS, not this page, and several browsers (Windows Chrome/Edge in particular) paint it
+   white while the options still inherit the select's cream text. So every option, in every select, gets its own opaque
+   dark-on-parchment colours, which are honoured even in that popup (issue #143). */
+select option,
+select optgroup { color: #1b1b22; background-color: var(--parchment); }
+
 /* ---- menu / shell screens (party select, sign-in, game over) ---- */
 .scv-shell {
   /* html/body are overflow:hidden (for the fullscreen game), so the menu shell scrolls its OWN
@@ -417,8 +423,6 @@
 }
 .scv-enc-select:hover { background-color: rgba(201, 161, 78, 0.2); border-color: var(--brass-bright); }
 .scv-enc-select:focus-visible { outline: none; border-color: var(--brass-bright); box-shadow: 0 0 0 2px rgba(230, 197, 120, 0.3); }
-/* The popped-open option list is OS-drawn; give it readable dark-on-parchment colours. */
-.scv-enc-select option { color: #1b1b22; background: var(--parchment); }
 
 /* Test Mode's override controls (TestControlsPanel.tsx, §Test Mode): a QA-only overlay, so it
    follows the same fixed-position/z-index pattern as .scv-enc above rather than sitting in normal
@@ -540,18 +544,6 @@
   border: 1px solid var(--line-strong);
   border-radius: 7px;
   padding: 5px 8px;
-}
-/* Bug fix (2026-09-11): the SELECT's own alpha-blended background above only reads correctly
-   because .scv-tc's own dark backdrop sits behind it — but a native <option> POPUP is rendered by
-   the OS, not this page, and several browsers (Windows Chrome/Edge in particular) force that popup
-   onto a plain opaque white regardless of the select's background, while still applying the
-   inherited `color` (--cream, a pale near-white) to the option text — pale-yellow-on-white,
-   illegible. Setting an explicit, OPAQUE background directly on each <option>/<optgroup> (rather
-   than relying on inherited alpha blending) is honored even in that popup, on every platform. */
-.scv-tc-row select option,
-.scv-tc-row select optgroup {
-  background-color: var(--panel);
-  color: var(--cream);
 }
 .scv-tc-row-nm { flex: 1 1 auto; color: var(--cream); font-weight: 600; }
 .scv-tc-chips { display: flex; flex-wrap: wrap; gap: 4px; }
