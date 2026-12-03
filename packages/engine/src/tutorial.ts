@@ -63,10 +63,13 @@ const SMALL_PACK = [
 /** A fresh tutorial game: kit rules and the revised combat, with both packs stacked. */
 export function tutorialGame(): GameState {
   const base = newGame(2026, [...TUTORIAL_PICKS], { extensionKit: true }, true);
+  // The rest of the kit's area deck lies under the stacked cards: with none left, the last step would empty the pack and seal the cave.
+  const rest = [...base.largePack];
+  for (const card of LARGE_PACK) rest.splice(rest.indexOf(card), 1);
   return {
     ...base,
     variants: { ...base.variants, extensionKit: true, combatRevision: true, trapRules: true },
-    largePack: [...LARGE_PACK],
+    largePack: [...LARGE_PACK, ...rest],
     largeIdx: 0,
     smallPack: [...SMALL_PACK],
     smallIdx: 0,
