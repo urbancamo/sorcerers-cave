@@ -262,4 +262,16 @@ describe("useDispatchWithRolls — feat celebrations", () => {
     act(() => result.current.clearCelebration());
     expect(result.current.celebration?.id).toBe("sorcerer-slain");
   });
+
+  it("dismissing a roll brings up the next one, holding the backdrop until the last is gone (issue #145)", () => {
+    const { result } = renderHook(() => useDispatchWithRolls(() => Promise.resolve(null)));
+    const second = { title: "Desertion", lanes: [], message: "", tone: "bad" as const };
+    act(() => { result.current.holdMove({ s: 1 } as never, { title: "Quarrel", lanes: [], message: "", tone: "bad", next: second }, []); });
+    act(() => { result.current.clearRoll(); });
+    expect(result.current.roll).toBe(second);
+    expect(result.current.holding).toBe(true);
+    act(() => { result.current.clearRoll(); });
+    expect(result.current.roll).toBeNull();
+    expect(result.current.holding).toBe(false);
+  });
 });

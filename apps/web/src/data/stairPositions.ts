@@ -1,8 +1,7 @@
 // Where each tile's stairwell is drawn on its art, as a fraction of the tile (x from the left, y from the top), measured from the
 // card images. The up/down stair markers sit over these so they point at the staircase itself. An up stair is the middle of its steps
 // (the door that tops them is just beyond). Tiles are used as printed (never rotated or mirrored), so no transform is needed.
-// Not listed: a tile's stair with no art here (the Gateway's, or a return stair the engine adds at a hidden end) — the marker then
-// keeps its corner of the tile.
+// Not listed: a tile's stair with no art here (the Gateway's, or a return stair the engine adds at a hidden end) — see stairMarkerSpot.
 type At = readonly [x: number, y: number];
 const STAIRS: Record<string, { up?: At; down?: At }> = {
   "area-tile-s01-3.png": { down: [0.34, 0.54] },
@@ -26,4 +25,11 @@ const STAIRS: Record<string, { up?: At; down?: At }> = {
 export function stairAt(file: string | undefined, dir: "U" | "D"): At | null {
   const name = file?.split("/").pop() ?? "";
   return STAIRS[name]?.[dir === "U" ? "up" : "down"] ?? null;
+}
+
+/** Where a stair marker goes: over the stairwell on the art when known; beside the secret-door card for a secret stair; else its
+ *  corner of the tile. `secretStairs` are the tile's engine-added stairs, down first: only the first goes to the door, as the tile has
+ *  one door card and two markers there would cover each other (issue #146). A rotated tile has no known art position. */
+export function stairMarkerSpot(file: string | undefined, dir: "U" | "D", secretStairs: readonly ("U" | "D")[], rotated = false): At | "door" | "corner" {
+  return (rotated ? null : stairAt(file, dir)) ?? (secretStairs[0] === dir ? "door" : "corner");
 }

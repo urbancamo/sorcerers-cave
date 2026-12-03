@@ -386,9 +386,9 @@ export function MultiplayerPlay({ gameId, onExit }: { gameId: Id<"games">; onExi
         </div>
       )}
       {showParty && <PartyPanel state={state} dispatch={dispatch} onClose={() => setShowParty(false)} />}
-      {roll && <DiceRoll title={roll.title} lanes={roll.lanes} message={roll.message} tone={roll.tone} stakes={roll.stakes} hazard={roll.hazard} cards={cards ?? []} onContinue={() => setRoll(null)} />}
+      {roll && <DiceRoll key={roll.title} title={roll.title} lanes={roll.lanes} message={roll.message} tone={roll.tone} stakes={roll.stakes} hazard={roll.hazard} cards={cards ?? []} onContinue={() => setRoll(roll.next ?? null)} />}
       {notices && !roll && <NoticeModal notices={notices} cards={cards ?? []} onClose={() => setNotices(null)} />}
-      {!roll && fightRoll && <DiceRoll title={fightRoll.title} lanes={fightRoll.lanes} message={fightRoll.message} tone={fightRoll.tone} onContinue={clearFightRoll} />}
+      {!roll && fightRoll && <DiceRoll key={fightRoll.title} title={fightRoll.title} lanes={fightRoll.lanes} message={fightRoll.message} tone={fightRoll.tone} onContinue={clearFightRoll} />}
       {!notices && fightNotices && <NoticeModal notices={fightNotices} onClose={clearFightNotices} />}
       {fightCelebration && <FeatCelebration view={fightCelebration} cards={cards ?? []} onContinue={clearFightCelebration} />}
       <div className={"scv-mp-chatdock" + (showChat ? " open" : "")}>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { driveStrangers } from "./strangerDriver";
 import { reduce } from "./reduce";
+import { newGame } from "./setup";
 import { scoreBreakdown } from "./score";
 import { TUTORIAL_PICKS, TUTORIAL_ROUTE, tutorialAt, tutorialGame } from "./tutorial";
 import type { GameEvent } from "./actions";
@@ -100,6 +101,17 @@ describe("the tutorial game", () => {
     expect(back.events.some((e) => e.type === "blocked")).toBe(true);
     expect(state.party.some((m) => m.treasure.includes(10))).toBe(true); // the Ring is in the party's hands
     expect(state.party.some((m) => m.treasure.includes(2))).toBe(true); // and so are the gems
+  });
+
+  it("never runs out of area cards: the cave must not be sealed as the tutorial ends", () => {
+    const { state } = play();
+    expect(state.largeIdx).toBe(12); // the stacked route cards, and no others
+    expect(state.largePack.length - state.largeIdx).toBeGreaterThan(0);
+  });
+
+  it("is dealt from a full kit area deck, so the Deck chip reads as it would in a real game", () => {
+    const real = newGame(1, [...TUTORIAL_PICKS], { extensionKit: true }).largePack;
+    expect([...tutorialGame().largePack].sort((a, b) => a - b)).toEqual([...real].sort((a, b) => a - b));
   });
 
   it("never reaches the score table (Test Mode)", () => {

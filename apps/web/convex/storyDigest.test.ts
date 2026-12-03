@@ -70,14 +70,18 @@ it("Extension Kit and Sibyl creatures are named, never 'someone'", () => {
   const rec = (games as unknown as Record<string, { seed: number; picks: number[]; variants: Record<string, boolean>; actions: GameAction[] }>)["S012"]!;
   const text = digestText(storyDigest(replay(rec.seed, rec.picks, rec.actions, rec.variants as never)));
   expect(text).not.toMatch(/someone/);
-  expect(text.split("\n")[0]).toBe(`Starting party: ${ALL_CREATURES[rec.picks[0]!]!.name}.`);
+  // The first line names the starting party: every pick, by name (S012 has had both one-creature and larger parties as re-pinned).
+  const first = text.split("\n")[0]!;
+  expect(first).toMatch(/^Starting party: .+\.$/);
+  for (const id of rec.picks) expect(first).toContain(ALL_CREATURES[id]!.name);
 });
 
-it("a long game's cap never drops a joining: every roster growth is in the digest", () => {
-  const rec = (games as unknown as Record<string, Rec>)["S012"]!; // 544 turns, far more than the beat cap
+it("a long game's cap never drops a joining: every roster growth is in the digest (a return after a Mutiny included)", () => {
+  const rec = (games as unknown as Record<string, Rec>)["S012"]!; // hundreds of turns, far more than the beat cap
   const frames = replay(rec.seed, rec.picks, rec.actions, rec.variants as never);
   const grew = frames.filter((f, i) => i > 0 && f.state.party.length > frames[i - 1]!.state.party.length).length;
-  const joins = storyDigest(frames).beats.filter((b) => / joined the party\.$/.test(b.text));
+  // A growth is a joining, or deserters coming back after a Mutiny, which the digest words as such.
+  const joins = storyDigest(frames).beats.filter((b) => /(joined the party|who had deserted came back)\.$/.test(b.text));
   expect(grew).toBeGreaterThan(5);
   expect(joins.length).toBe(grew);
   expect(joins.every((b) => b.weight === 3)).toBe(true);

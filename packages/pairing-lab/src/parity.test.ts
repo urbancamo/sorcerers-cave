@@ -17,7 +17,9 @@ function engineStrengths(c: Case) {
     phase: "fight",
     level: c.level ?? 1,
     treasures: c.eye ? [T.EYE] : [],
-    party: all.map((u) => ({ creatureId: u.cid, status: 0 as const, dragonKills: u.dragonKills, treasure: [...u.gear] })),
+    // The lab models gear as in use (the game's Auto Wield/Wear default). Since 2026-11-05 the engine counts an item only while it is
+    // borne (wielded or worn, state.ts `borne`), so the party's gear is borne here; stranger gear is always in use.
+    party: all.map((u) => ({ creatureId: u.cid, status: 0 as const, dragonKills: u.dragonKills, treasure: [...u.gear], borne: [...u.gear] })),
     strangers: c.strangers.map((u) => u.cid),
     fight: { surprise: 0, round: 1, focus: 0, gear: c.strangers.map((u) => [...u.gear]) },
   });
