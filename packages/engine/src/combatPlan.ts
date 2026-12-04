@@ -88,12 +88,20 @@ const shieldOnlyQualifies = (state: GameState, m: PartyMember, sid: number): boo
   !(sid === C_DEMON && canAxeDemon(state, m)) &&
   canShieldStalemate(state, m);
 
-/** Is this whole match a Magic Shield stalemate — every stranger a magic-only foe (Spectre/Demon),
- *  and EVERY front member's ability to face ALL of them coming solely from the Shield? (SC-EXT-40) */
-export const isShieldStalemate = (state: GameState, mt: { front: readonly number[]; strangers: readonly number[] }): boolean =>
-  mt.strangers.length > 0 && mt.front.length > 0 &&   // an empty front is no stalemate: a Spectre with nobody facing it yet
-  mt.strangers.every((si) => MAGIC_ONLY_IDS.includes(state.strangers[si]!)) &&
-  mt.front.every((i) => mt.strangers.every((si) => shieldOnlyQualifies(state, state.party[i]!, state.strangers[si]!)));
+/** Is party member `i` only holding these foes off: all of them magic-only (Spectre/Demon), and the Shield the sole way it can face
+ *  them? Such a bearer, in the front line, adds no strength and cannot be killed by them (SC-EXT-47; GitHub #160, #161). */
+export const holdsOffByShield = (state: GameState, i: number, strangers: readonly number[]): boolean =>
+  strangers.length > 0 && strangers.every((si) => {
+    const sid = state.strangers[si]!;
+    return MAGIC_ONLY_IDS.includes(sid) && shieldOnlyQualifies(state, state.party[i]!, sid);
+  });
+
+/** Is this whole match a Magic Shield stalemate — every front member only holding the foe(s) off, and no magic behind them to fight
+ *  with? (SC-EXT-40) */
+export const isShieldStalemate = (state: GameState, mt: { front: readonly number[]; backers: readonly number[]; strangers: readonly number[] }): boolean =>
+  mt.front.length > 0 &&   // an empty front is no stalemate: a Spectre with nobody facing it yet
+  mt.front.every((i) => holdsOffByShield(state, i, mt.strangers)) &&
+  !mt.backers.some((i) => casterMP(state.party[i]!, state) > 0);
 
 /** Can the party engage this stranger at all this round? (Always, unless it is an un-fightable
  *  magic-only foe — a Spectre or a Demon, SC-EXT-21.) */
@@ -319,7 +327,9 @@ export function previewPlan(state: GameState, plan: BattlePlan): PlanPreview {
     // (front and background alike); not applied to a magic-only (Spectre/Demon) match, where magic is the only way to fight.
     const partyShieldedBy = magicOnly ? [] : mt.strangers.filter((si) => strangerShielded(state, si));
     const partyMagicOff = partyShieldedBy.length > 0;
-    const memberStr = (i: number) => (magicOnly && casterMP(state.party[i]!, state) > 0 ? casterMP(state.party[i]!, state)
+    const holding = (i: number) => holdsOffByShield(state, i, mt.strangers);
+    const memberStr = (i: number) => (holding(i) ? 0
+      : magicOnly && casterMP(state.party[i]!, state) > 0 ? casterMP(state.party[i]!, state)
       : partyMagicOff ? frontStrength(state.party[i]!, state) - casterMP(state.party[i]!, state)
       : frontStrength(state.party[i]!, state));
     const partyStr = mt.front.reduce((s, i) => s + memberStr(i), 0) + (partyMagicOff ? 0 : mt.backers.reduce((s, i) => s + casterMP(state.party[i]!, state), 0));
@@ -343,6 +353,7 @@ export function previewPlan(state: GameState, plan: BattlePlan): PlanPreview {
     // roll-time adjustments (Ring / curse / surprise) that get added to the die.
     const modifiers: MatchModifier[] = [];
     for (const i of mt.front) {
+      if (holding(i)) continue;   // adds no strength, so none of its bonuses apply
       const m = state.party[i]!, c = m.creatureId;
       if (!eye && inUse(m, T_MAGIC_SWORD)) {
         const v = swordBonus(c); // Hero class +2, Man/Woman class +1
@@ -483,6 +494,7 @@ export function resolvePlannedRound(state: GameState, plan: BattlePlan): GameEve
   // list before a later one is fought (felling the Sorcerer sends an allied Apprentice away), so the members are fixed here,
   // by identity, rather than looked up by index as each match comes up.
   const roster = [...state.party];
+  const shieldHeld = new Set(matches.flatMap((mt) => mt.front.filter((i) => holdsOffByShield(state, i, mt.strangers)).map((i) => roster[i]!)));
   for (const mt of matches) {
     // Bug fix 2026-08-09 (SC-EXT-40): a Magic Shield stalemate never rolls — "the spectre or demon
     // is simply ignored for that round; neither it nor the shield bearer will be killed." No dice,
@@ -539,8 +551,9 @@ export function resolvePlannedRound(state: GameState, plan: BattlePlan): GameEve
         }
       }
     } else if (enemyTotal > partyTotal) {
-      const mortal = front.filter((m) => !ringInvincible(m, state));
-      if (mortal.length === 0) events.push({ type: "deathPrevented", creatureId: front[0]!.creatureId });
+      const held = front.filter((m) => shieldHeld.has(m));
+      const mortal = front.filter((m) => !shieldHeld.has(m) && !ringInvincible(m, state));
+      if (mortal.length === 0) events.push(held[0] ? { type: "shieldSaved", creatureId: held[0].creatureId } : { type: "deathPrevented", creatureId: front[0]!.creatureId });
       else if (mortal.length === 1) { markDied(state, mortal[0]!); events.push({ type: "memberDied", creatureId: mortal[0]!.creatureId }, ...eyeForsakenByDeath(state, mortal[0]!)); }
       else pendingCasualties.push(mortal.map((m) => state.party.indexOf(m)).filter((i) => i >= 0)); // a member who has left the party can no longer be chosen
     }

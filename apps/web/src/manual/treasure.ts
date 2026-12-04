@@ -90,6 +90,6 @@ export const TREASURE: Section = {
         note('info', 'House rule', 'Under the revised combat it is read at the start of a round instead, and it is not used up.', 'combatRevision'),
       ]),
     artefact('Magic Shield', 'shield', 'When borne by a MAN, WOMAN, or HERO, nullifies the opponent\'s magical power. Reduces the power of SORCERER or APPRENTICE by 2.',
-      'As written. It must be wielded (together with one attacking weapon if you like) — the Woman Hero counts too; in anyone else\'s grip it is inert. Its ward covers only the one foe paired against its bearer. An active Eye of God silences it. It also lets its bearer face a Spectre or Demon when nobody has any other way to touch it: the round is a **stalemate** and neither is harmed. Not used up.', { variant: 'kit' }),
+      'As written. It must be wielded (together with one attacking weapon if you like) — the Woman Hero counts too; in anyone else\'s grip it is inert. Its ward covers only the one foe paired against its bearer. An active Eye of God silences it. It also lets its bearer face a Spectre or Demon. A bearer with no magic, Sword or Axe to touch the creature only **holds it off**: they add no strength against it and can never be killed by it. With no magic in the match the round is a **stalemate** and neither side is harmed. With magic beside or behind the bearer the round is fought on **that magic alone**; if it is lost, only a creature fighting beside the bearer can die. Not used up.', { variant: 'kit' }),
   ],
 };
