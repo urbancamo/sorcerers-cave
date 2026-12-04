@@ -408,6 +408,8 @@ export type GameEvent =
   // qualifies to face its magic-only foe(s) SOLELY via the Magic Shield (no real magic, no
   // Sword/Axe) — no dice, no casualty either side. `creatureIds` names the foe(s) held at bay.
   | { type: "shieldStalemate"; creatureIds: number[] }
+  // A lost round in which nobody could die: the front line was only holding a Spectre or Demon off with the Magic Shield (SC-EXT-47).
+  | { type: "shieldSaved"; creatureId: number }
   // Precise Locations (§10.5, §8.2): narrates a jumpToIsland — the mechanical roll/drop is reported
   // by the SAME `viperPit`/`treasureDropped` events an ordinary crossing already emits (special.ts
   // is reused verbatim for the risk); this event exists only so the presentation layer can tell

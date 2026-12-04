@@ -524,6 +524,9 @@ function eventNoticesUntagged(events: GameEvent[]): Notice[] {
       case "spectreDeparts": // the chest Spectre's one round is over (also said in the combat overlay, rollView.ts, when dice were rolled)
         out.push({ text: "The Spectre disappears into the dark.", tone: "good" });
         break;
+      case "shieldSaved":
+        out.push({ text: `The Magic Shield saves ${name(e.creatureId)} — the blow fails!`, tone: "good" });
+        break;
       case "shieldStalemate":
         out.push({ text: `The Magic Shield holds ${e.creatureIds.map(allName).join(", ")} at bay — neither side can land a blow this round.`, tone: "neutral" });
         break;

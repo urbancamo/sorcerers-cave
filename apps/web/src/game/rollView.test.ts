@@ -379,6 +379,12 @@ describe("rollFromEvents: every way the chest's Spectre is fended off for the ro
     expect(rollFromEvents(ev(open, start, combat("tie"), { type: "spectreDeparts" }))?.message).toBe("A Spectre bursts from the chest and attacks! Wizard holds it off. The Spectre disappears into the dark.");
     expect(rollFromEvents(ev(open, start, { type: "deathPrevented", creatureId: 1 }, { type: "spectreDeparts" }))?.message).toMatch(/The Ring saves W-Hero\. The Spectre disappears into the dark\.$/);
   });
+  it("the Magic Shield saving its bearer from a lost round is said, and counts as no loss", () => {
+    const v = rollFromEvents(ev(open, start, combat("enemyWon"), { type: "shieldSaved", creatureId: 1 }, { type: "spectreDeparts" }));
+    expect(v?.message).toBe("A Spectre bursts from the chest and attacks! The Magic Shield saves W-Hero. The Spectre disappears into the dark.");
+    expect(v?.tone).toBe("good");
+    expect(rollFromEvents(ev(combat("enemyWon"), { type: "shieldSaved", creatureId: 1 }))?.message).toBe("Round resolved — 0 foe(s) down, 0 of yours lost.");
+  });
   it("a caster beating it destroys it: no disappearing", () => {
     const v = rollFromEvents(ev(open, start, combat("partyWon"), { type: "strangerKilled", creatureId: 9 }, { type: "fightWon" }));
     expect(v?.message).toBe("A Spectre bursts from the chest and attacks! Wizard overcomes it. The Spectre is destroyed.");
