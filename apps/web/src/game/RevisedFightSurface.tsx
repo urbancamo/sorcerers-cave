@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type R
 import { UnusedGearNote } from "./UnusedGearNote";
 // ALL_CREATURES/ALL_TREASURES (SC-EXT-29): a kit id or a Ghoul can stand in any fight.
 import {
-  ALL_CREATURES, ALL_TREASURES, isCaster, legalActions, fightView, freeOf, matchStrength, partyContribution, matchModifiers, legalMoves, legalPairs, deployViolation, engageViolation, engageMovesViolation, redeployViolation, unfightableMagicOnly,
+  ALL_CREATURES, ALL_TREASURES, isCaster, legalActions, fightView, freeOf, matchStrength, partyContribution, matchModifiers, fightTotal, legalMoves, legalPairs, deployViolation, engageViolation, engageMovesViolation, redeployViolation, unfightableMagicOnly,
   type GameState, type GameAction, type UnitView, type MatchChip,
 } from "@sorcerers-cave/engine";
 import type { CardArt } from "../data/manifest";
@@ -261,6 +261,8 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
   // What is added to a side's die in this match (surprise, the Ring, curses). It is fight-wide, so a badge counts it once: on the side's lead
   // card and in the tally between the sides, which then show the strength that will actually be rolled against.
   const dieBonus = (chips: MatchChip[], side: "party" | "strangers"): number => chips.filter((c) => c.roll && c.side === side).reduce((n, c) => n + c.value, 0);
+  // A side with no strength gets nothing from its die or any bonus on it (a Spectre's attack blocked by the Magic Shield).
+  const tally = (strength: number, chips: MatchChip[], side: "party" | "strangers"): number => fightTotal(strength, 0, dieBonus(chips, side));
   const renderMatch = (m: typeof rev.matches[number], mi: number) => {
     // the match as it will stand once the placements being made are confirmed: the tally and the chips both count them
     const aug = { ...m, pf: [...m.pf, ...addedTo(mi, false)], pb: [...m.pb, ...addedTo(mi, true)] };
@@ -279,7 +281,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
               <MatchChips chips={bd.chips} side="strangers" testId={`rev-mods-foe-${mi}`} />
             </div>
             <div className="scv-match-vs">
-              <span className="them">{total.strangers + dieBonus(bd.chips, "strangers")}</span><span className="x">vs</span><span className="me">{total.party + dieBonus(bd.chips, "party")}</span>
+              <span className="them">{tally(total.strangers, bd.chips, "strangers")}</span><span className="x">vs</span><span className="me">{tally(total.party, bd.chips, "party")}</span>
             </div>
             <div className="scv-match-party">
               <div className="scv-match-line">
@@ -329,8 +331,8 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
                 <MatchChips chips={chips} side="strangers" testId={`rev-mods-foe-${s}`} />
               </div>
               <div className="scv-match-vs">
-                <span className="them">{total.strangers + dieBonus(chips, "strangers")}</span><span className="x">vs</span>
-                <span className="me">{total.party + dieBonus(chips, "party")}</span>
+                <span className="them">{tally(total.strangers, chips, "strangers")}</span><span className="x">vs</span>
+                <span className="me">{tally(total.party, chips, "party")}</span>
               </div>
               <div className="scv-match-party">
                 <div className="scv-match-line">

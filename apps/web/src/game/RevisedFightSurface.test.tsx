@@ -50,6 +50,20 @@ describe("RevisedFightSurface", () => {
     expect(screen.getByTestId("rev-mback-0").querySelector(".scv-fc-badge")).toHaveTextContent(/^2$/);
   });
 
+  it("a Spectre blocked by the Magic Shield tallies nothing, even with surprise on its die", () => {
+    const party = [{ creatureId: 1, status: 0 as const, dragonKills: 0, treasure: [20], borne: [20] }, { creatureId: 8, status: 0 as const, dragonKills: 0, treasure: [] }];
+    const s: GameState = structuredClone(attacking([OGRE], { party }));
+    s.strangers = [9];
+    s.fight!.surprise = -1;
+    s.fight!.round = 1;
+    s.fight!.rev!.attacker = "strangers";
+    s.fight!.rev!.matches = [{ pf: [0], pb: [1], sf: [0], sb: [] }];
+    delete s.fight!.rev!.bonus;
+    render(<RevisedFightSurface state={s} dispatch={vi.fn()} cards={cards} />);
+    expect(screen.getByTestId("rev-fight").querySelector(".scv-match-vs .them")).toHaveTextContent(/^0$/);
+    expect(screen.getByTestId("rev-mods-foe-0")).toHaveTextContent("Magic Shield blocks the attack — its die adds nothing");
+  });
+
   it("with the party list put away the dialog takes its room, and says how to choose creatures; with it showing, neither", () => {
     const s = attacking([OGRE]);
     const shown = render(<RevisedFightSurface state={s} dispatch={vi.fn()} cards={cards} />);

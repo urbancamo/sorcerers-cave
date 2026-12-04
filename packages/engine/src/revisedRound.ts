@@ -18,13 +18,12 @@ import { ALL_TREASURES } from "./data/treasures";
 import { dropSharedChestsForFight } from "./chest";
 import { inUse } from "./loot";
 import { rollDieForState } from "./rng";
-import { casterMP, frontStrength, isCaster, partyRollBonus } from "./combat";
+import { casterMP, fightTotal, frontStrength, isCaster, partyRollBonus } from "./combat";
 import { activeCurses, canUseArtifact, eyeForsakenByDeath, eyePresent, hasLivingHuman, markDied, ringInvincible, slaySorcerer } from "./effects";
 import { axeBonus, staffBonus, swordBonus } from "./capabilities";
 import {
   MAGIC_ONLY_IDS, enemyMP, enemyRollBonus, holdsOffByShield, isShieldStalemate, living, magicOnlyBypass, matchShielded, shieldedMP, strangerFS, strangerInvincible,
-  strangerMP, strangerShielded,
-} from "./combatPlan";
+  strangerMP, strangerShielded, ATTACK_BLOCKED } from "./combatPlan";
 import { gearOf, removeStranger } from "./strangerGear";
 import type { GameState, RevFight, RevMatch } from "./state";
 import type { GameEvent } from "./actions";
@@ -301,7 +300,9 @@ export function matchModifiers(state: GameState, m: RevMatch): MatchBreakdown {
   add("strangers", "Surprise", round1 && rev.attacker === "strangers" && fight.surprise < 0 ? 1 : 0, true);
 
   if (eye) chips.push({ label: "Eye of God — magic & artefacts nullified", value: 0, side: "both", roll: false });
-  if (isShieldStalemate(state, { front: m.pf, backers: m.pb, strangers: m.sf })) chips.push({ label: "Magic Shield — a standoff, neither side can be harmed", value: 0, side: "both", roll: false });
+  const str = matchStrength(state, m);
+  if (!str.shieldStalemate && str.ward.length > 0 && str.strangers <= 0) chips.push({ label: ATTACK_BLOCKED, value: 0, side: "strangers", roll: false });
+  if (str.shieldStalemate) chips.push({ label: "Magic Shield — a standoff, neither side can be harmed", value: 0, side: "both", roll: false });
   return { partyBase, strangerBase, chips };
 }
 
@@ -309,9 +310,9 @@ export function matchModifiers(state: GameState, m: RevMatch): MatchBreakdown {
  *  beating means being able to win AND to kill with the win. A stranger who is defeated is always removed. */
 function isStalemate(state: GameState, m: RevMatch, str: Strength, pB: number, sB: number): boolean {
   if (str.shieldStalemate) return true;
-  const partyCanWin = str.party + 6 + pB > str.strangers + 1 + sB;
-  const strangersCanWin = str.strangers + 6 + sB > str.party + 1 + pB;
-  const strangersCanKill = strangersCanWin && m.pf.some((i) => !holdsOffByShield(state, i, m.sf) && !ringInvincible(state.party[i]!, state));
+  const partyCanWin = fightTotal(str.party, 6, pB) > fightTotal(str.strangers, 1, sB);
+  const strangersCanWin = fightTotal(str.strangers, 6, sB) > fightTotal(str.party, 1, pB);
+  const strangersCanKill = strangersCanWin && m.pf.some((i) => !ringInvincible(state.party[i]!, state));
   return !partyCanWin && !strangersCanKill;
 }
 
@@ -661,7 +662,7 @@ function fightMatches(state: GameState): GameEvent[] {
     if (isStalemate(state, m, str, b.party, b.strangers)) continue;   // neither side can win and kill: the match persists unfought
     for (const w of str.ward) events.push({ type: "shieldWarded", creatureId: w.creatureId, mode: w.mode });
     const partyRoll = rollDieForState(state), enemyRoll = rollDieForState(state);
-    const partyTotal = str.party + partyRoll + b.party, enemyTotal = str.strangers + enemyRoll + b.strangers;
+    const partyTotal = fightTotal(str.party, partyRoll, b.party), enemyTotal = fightTotal(str.strangers, enemyRoll, b.strangers);
     rev.progress = true;
     events.push({
       type: "combatRoll",
@@ -680,9 +681,8 @@ function fightMatches(state: GameState): GameEvent[] {
         return events;
       }
     } else {
-      const held = m.pf.filter((i) => holdsOffByShield(state, i, m.sf));
-      const mortal = m.pf.filter((i) => !held.includes(i) && !ringInvincible(state.party[i]!, state));
-      if (mortal.length === 0) events.push(held.length ? { type: "shieldSaved", creatureId: state.party[held[0]!]!.creatureId } : { type: "deathPrevented", creatureId: state.party[m.pf[0]!]!.creatureId });
+      const mortal = m.pf.filter((i) => !ringInvincible(state.party[i]!, state));
+      if (mortal.length === 0) events.push({ type: "deathPrevented", creatureId: state.party[m.pf[0]!]!.creatureId });
       else if (mortal.length === 1) {
         const i = mortal[0]!, mem = state.party[i]!;
         markDied(state, mem);
