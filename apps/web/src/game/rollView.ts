@@ -64,8 +64,7 @@ function combatView(events: GameEvent[]): RollView | null {
   const enemyWon = rolls.filter((r) => r.result === "enemyWon").length;
   const spectreSlew = events.filter((e) => e.type === "spectreSlew").length;
   const prevented = events.filter((e) => e.type === "deathPrevented").length;
-  const shieldSaved = events.filter((e) => e.type === "shieldSaved").length;
-  const lost = Math.max(0, enemyWon + spectreSlew - prevented - shieldSaved);
+  const lost = Math.max(0, enemyWon + spectreSlew - prevented);
 
   // The Lost Ruby is guarded by a strength-8 statue (§16) — give that fight its own copy.
   if (rubyTaken || statue) {
@@ -128,7 +127,6 @@ function spectreFromChest(events: GameEvent[]): { message: string; tone: Tone } 
   const slain = events.filter((e): e is Extract<GameEvent, { type: "spectreSlew" } | { type: "memberDied" }> => e.type === "spectreSlew" || e.type === "memberDied");
   for (const s of slain) parts.push(s.type === "spectreSlew" ? `Its touch slays ${name(s.creatureId)}.` : `${name(s.creatureId)} falls.`);
   for (const d of events.filter((e): e is Extract<GameEvent, { type: "deathPrevented" }> => e.type === "deathPrevented")) parts.push(`The Ring saves ${name(d.creatureId)}.`);
-  for (const d of events.filter((e): e is Extract<GameEvent, { type: "shieldSaved" }> => e.type === "shieldSaved")) parts.push(`The Magic Shield saves ${name(d.creatureId)}.`);
   const over = events.some((e) => e.type === "gameOver");
   const destroyed = events.some((e) => e.type === "strangerKilled" && e.creatureId === 9);
   const departed = events.some((e) => e.type === "spectreDeparts");
@@ -138,7 +136,7 @@ function spectreFromChest(events: GameEvent[]): { message: string; tone: Tone } 
   else if (events.some((e) => e.type === "fightStarted")) parts.push("Defend yourselves!");
   const leader = events.find((e): e is Extract<GameEvent, { type: "leaderChosen" }> => e.type === "leaderChosen");
   if (leader) parts.push(`${name(leader.creatureId)} is now the party's leader.`);
-  const fended = destroyed || departed || events.some((e) => e.type === "shieldStalemate" || e.type === "shieldSaved");
+  const fended = destroyed || departed || events.some((e) => e.type === "shieldStalemate");
   return { message: parts.join(" "), tone: slain.length > 0 || over ? "bad" : fended ? "good" : "neutral" };
 }
 

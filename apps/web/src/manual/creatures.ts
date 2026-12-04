@@ -97,6 +97,7 @@ export const CREATURES: Section = {
     ] },
     { id: 'creature-spectre', title: 'Spectre', cards: cards('creature', 'Spectre'), blocks: [
       p('Cannot be harmed by ordinary blows. Without magic or the **Magic Sword** in hand, it slays your strongest member each round.'),
+      p('A **Magic Shield** facing it blocks its whole attack, so only your side can score.', 'extensionKit'),
       p('The **Eye of God** destroys spectres outright, whether your party carries it or it lies in the chamber; the **Talisman** drives them off on level 4 or deeper.'),
     ] },
     { id: 'creature-sorcerer', title: 'The Sorcerer', cards: cards('creature', 'Sorcerer'), blocks: [
