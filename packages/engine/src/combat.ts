@@ -13,6 +13,10 @@ const T_MAGIC_STAFF = 9;
 const T_THE_RING = 10;
 const T_MAGIC_AXE = 17; // extension-kit artifact (SC-EXT-26, design US-24) — Sword's bonus-table shape, different roster
 
+/** A side's total in one match: its strength plus the die and its bonuses, never below nothing. A die cannot boost a side with no
+ *  strength — a Spectre's or Demon's attack nullified by a Magic Shield stays nothing, whatever is rolled (Peter, 04-DEC-2026). */
+export const fightTotal = (strength: number, roll: number, bonus: number): number => (strength > 0 ? Math.max(0, strength + roll + bonus) : 0);
+
 export function isCaster(member: PartyMember): boolean {
   return CREATURES[member.creatureId]!.mp > 0;
 }

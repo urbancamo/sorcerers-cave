@@ -212,7 +212,6 @@ export function describeEvent(e: GameEvent, state?: GameState | null): string {
     case "annihilated": return `the Eye of God${e.floor ? " (lying in the chamber)" : ""} annihilated ${creature(e.creatureId)}`;
     case "eyeIgnored": return `the Eye of God has no effect on ${creature(e.creatureId)}`;
     case "statuePowerless": return "the Eye of God held the Statue powerless";
-    case "shieldSaved": return `the Magic Shield saved ${creature(e.creatureId)}`;
     case "deathPrevented": return `the Ring made ${creature(e.creatureId)} invincible`;
     case "unicornGuards": return `a unicorn guards ${creature(e.creatureId)}`;
     case "unicornHangsBack": return `the unicorn hangs back from the fight (${e.count})`;
@@ -547,7 +546,6 @@ export function eventCode(e: GameEvent): string | null {
     case "statueAroused": return "STA HIT";
     case "statuePowerless": return "STA OFF";
     case "deathPrevented": return `SAV ${cr3(e.creatureId)}`;
-    case "shieldSaved": return `SHD ${cr3(e.creatureId)}`;
     case "wardedOff": return `WRD ${cr3(e.creatureId)}`;
     case "ghoulsWarded": return "WRD GHL";
     case "ghoulsAttack": return `GHL ${e.count}`;

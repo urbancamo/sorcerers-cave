@@ -79,7 +79,7 @@ export function DiceRoll({
         >
           {face}
         </div>
-        {settled && spec.total !== undefined && <span className="scv-dice-total">= {spec.total}</span>}
+        {settled && spec.total !== undefined && <span className="scv-dice-total">= {spec.total}{spec.total === 0 ? " · no score" : ""}</span>}
       </div>
     );
   };

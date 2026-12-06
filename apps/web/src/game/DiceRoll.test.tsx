@@ -102,4 +102,11 @@ describe("DiceRoll", () => {
       expect(screen.getAllByTestId("die").map((d) => d.textContent)).toEqual(["1", "5"]);
     });
   });
+
+  it("says a side with no strength scores nothing, whatever its die shows", () => {
+    render(<DiceRoll title="Combat round" lanes={[{ party: { name: "Witch", value: 1, total: 5 }, enemy: { name: "Spectre", value: 6, total: 0 } }]} tone="good" onContinue={() => {}} />);
+    act(() => vi.advanceTimersByTime(11 * 80));
+    expect(screen.getByText("= 0 · no score")).toBeInTheDocument();
+    expect(screen.getByText("= 5")).toBeInTheDocument();
+  });
 });

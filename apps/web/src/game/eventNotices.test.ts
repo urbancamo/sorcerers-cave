@@ -505,10 +505,6 @@ describe("eventNotices", () => {
     expect(both.text).toBe("The Magic Shield holds Spectre, Demon at bay — neither side can land a blow this round.");
   });
 
-  it("reports the Magic Shield saving its bearer from a lost round", () => {
-    expect(eventNotices([{ type: "shieldSaved", creatureId: 1 }])).toEqual([{ text: "The Magic Shield saves W-Hero — the blow fails!", tone: "good" }]);
-  });
-
   it("reports the Demon's own kill line verbatim, but stays silent for an ordinary stranger (fix round, US-13)", () => {
     const demonKilled = eventNotices([{ type: "strangerKilled", creatureId: 15 }]);
     expect(demonKilled).toHaveLength(1);

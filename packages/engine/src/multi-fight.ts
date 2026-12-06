@@ -1,6 +1,6 @@
 import { AF_DESTROYED, GS_DEAD, type GameState, type PartyMember, type PlacedArea } from "./state";
 import type { GameEvent } from "./actions";
-import { frontStrength, casterMP, isCaster, partyRollBonus } from "./combat";
+import { frontStrength, casterMP, isCaster, partyRollBonus, fightTotal } from "./combat";
 import { shieldedMP } from "./combatPlan";
 import { eyeForsakenByDeath, ringInvincible, shieldWardActive } from "./effects";
 import { sweepFallen } from "./loot";
@@ -467,8 +467,8 @@ export function resolveRoundPvp(mp: MpGameState, now: number, windowMs: number =
 
     const ar = rollFor("attacker");
     const dr = rollFor("defender");
-    const attTotal = attStr + ar + attBonus + surprise;
-    const defTotal = defStr + dr + defBonus;
+    const attTotal = fightTotal(attStr, ar, attBonus + surprise);
+    const defTotal = fightTotal(defStr, dr, defBonus);
     events.push({
       type: "combatRoll", party: attName, enemy: defName,
       partyRoll: ar, enemyRoll: dr, partyTotal: attTotal, enemyTotal: defTotal,
