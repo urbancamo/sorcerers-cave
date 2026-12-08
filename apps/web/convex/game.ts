@@ -38,6 +38,9 @@ const actionValidator = v.object({
   shares: v.optional(v.array(v.object({ mi: v.number(), kg: v.number() }))),
   chest: v.optional(v.number()),
 
+  // chooseQuarrel: the party indices the player picks from those tied for a place in the Quarrel.
+  members: v.optional(v.array(v.number())),
+
   // resolveRound: the player's pairing for one fight round (front/background/strangers per match).
   matches: v.optional(v.array(v.object({
     front: v.array(v.number()),
