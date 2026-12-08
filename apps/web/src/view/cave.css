@@ -33,8 +33,7 @@ canvas{display:block;touch-action:none;}
 .brand .mode{font-size:11px;letter-spacing:.26em;text-transform:uppercase;
   color:var(--brass);margin-top:4px;display:flex;align-items:center;gap:7px;}
 .brand .mode .pulse{width:7px;height:7px;border-radius:50%;background:var(--brass);
-  box-shadow:0 0 8px var(--brass);animation:bp 2.4s ease-in-out infinite;}
-@keyframes bp{0%,100%{opacity:.5}50%{opacity:1}}
+  box-shadow:0 0 8px var(--brass);} /* deliberately still: pulsing it made the browser recompose the screen on every refresh */
 
 /* stat chips top-center */
 .stats{position:absolute;top:20px;left:50%;transform:translateX(-50%);
