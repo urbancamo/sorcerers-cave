@@ -509,6 +509,42 @@ describe("reduce — stranger encounters (C-2 §8)", () => {
     expect(f.state.treasures).toEqual([1]); // the guarded treasure is in play to be won
   });
 
+  // GitHub #169: the guards were killed, but the chamber stayed "pacified", so loot left behind was parked as guarded by nobody.
+  it("slaying a pacified chamber's guards ends the peace: loot left behind can be collected on return", () => {
+    const A = { card: 2, coord: 15050, faceUp: true, visited: true, contents: [], flags: 0, indiffCount: 0 };
+    const B = { card: 31, coord: packCoord(1, 51, 50), faceUp: true, visited: true, contents: [200 + 1], flags: 0, indiffCount: 3 };
+    // A game saved with the stale mark: no guard left on the tile, only the treasure.
+    const s = makeState({
+      phase: "explore", areas: [A, B], partyArea: 0, prev: 0,
+      party: [{ creatureId: 5, status: 0, dragonKills: 0, treasure: [] }], pacifiedAreas: [1], indiffCounts: { 1: 3 },
+    });
+    const r = reduce(s, { type: "move", dir: DIR_E });
+    expect(r.state.phase).toBe("pickup");
+    expect(r.state.treasures).toEqual([1]);
+    expect(r.state.pacifiedAreas).toEqual([]);
+    expect(r.state.indiffStreak).toBe(0);
+    expect(r.state.indiffCounts?.[1]).toBeUndefined();
+  });
+
+  it("winning the fight against a pacified chamber's guards clears the pacified mark at once", () => {
+    const B = { card: 31, coord: packCoord(1, 51, 50), faceUp: true, visited: true, contents: [100 + 6, 200 + 1], flags: 0, indiffCount: 3 };
+    let seed = 1;
+    for (; seed < 500; seed++) {
+      let s = makeState({
+        phase: "explore", areas: [B], partyArea: 0, prev: 0, seed,
+        party: [{ creatureId: 0, status: 0, dragonKills: 0, treasure: [] }], pacifiedAreas: [0], indiffCounts: { 0: 3 }, indiffStreak: 3,
+      });
+      s = reduce(s, { type: "attack" }).state;
+      s = reduce(s, { type: "resolveRound", matches: [{ front: [0], backers: [], strangers: [0] }] }).state;
+      if (s.phase !== "pickup") continue;
+      expect(s.pacifiedAreas).toEqual([]);
+      expect(s.indiffStreak).toBe(0);
+      expect(s.indiffCounts?.[0]).toBeUndefined();
+      return;
+    }
+    throw new Error("no winning seed found");
+  });
+
   it("Medusa turning the whole party to stone ends the game (petrifiedOut + gameOver)", () => {
     // Tunnel A (exit E) → draw a chamber (card 24 = W door + chamber) that yields a Medusa; the lone
     // Man is petrified (seed picked so the gaze roll is <= 2), leaving no one alive.

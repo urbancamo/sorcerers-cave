@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type R
 import { UnusedGearNote } from "./UnusedGearNote";
 // ALL_CREATURES/ALL_TREASURES (SC-EXT-29): a kit id or a Ghoul can stand in any fight.
 import {
-  ALL_CREATURES, ALL_TREASURES, isCaster, legalActions, fightView, freeOf, matchStrength, partyContribution, matchModifiers, fightTotal, legalMoves, legalPairs, deployViolation, engageViolation, engageMovesViolation, redeployViolation, unfightableMagicOnly,
-  type GameState, type GameAction, type UnitView, type MatchChip,
+  ALL_CREATURES, ALL_TREASURES, isCaster, legalActions, fightView, freeOf, matchStrength, partyContribution, strangerContribution, matchModifiers, legalMoves, legalPairs, deployViolation, engageViolation, engageMovesViolation, redeployViolation, unfightableMagicOnly,
+  type GameState, type GameAction, type UnitView,
 } from "@sorcerers-cave/engine";
 import type { CardArt } from "../data/manifest";
 import { FightCard } from "./FightCard";
@@ -258,11 +258,6 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
   const leadRank = (ss: readonly number[]): number => Math.max(...ss.map((x) => ALL_CREATURES[state.strangers[x]!]?.leaderPri ?? 0));
   const leaderFirst = (ss: readonly number[]): number[] => [...ss].sort((a, b) =>
     (ALL_CREATURES[state.strangers[b]!]?.leaderPri ?? 0) - (ALL_CREATURES[state.strangers[a]!]?.leaderPri ?? 0) || a - b);
-  // What is added to a side's die in this match (surprise, the Ring, curses). It is fight-wide, so a badge counts it once: on the side's lead
-  // card and in the tally between the sides, which then show the strength that will actually be rolled against.
-  const dieBonus = (chips: MatchChip[], side: "party" | "strangers"): number => chips.filter((c) => c.roll && c.side === side).reduce((n, c) => n + c.value, 0);
-  // A side with no strength gets nothing from its die or any bonus on it (a Spectre's attack blocked by the Magic Shield).
-  const tally = (strength: number, chips: MatchChip[], side: "party" | "strangers"): number => fightTotal(strength, 0, dieBonus(chips, side));
   const renderMatch = (m: typeof rev.matches[number], mi: number) => {
     // the match as it will stand once the placements being made are confirmed: the tally and the chips both count them
     const aug = { ...m, pf: [...m.pf, ...addedTo(mi, false)], pb: [...m.pb, ...addedTo(mi, true)] };
@@ -274,20 +269,20 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
               <div className="scv-match-line">
                 <div className="scv-match-bg">
                   <span className="scv-match-slotlbl">✦ behind</span>
-                  {m.sb.map((s) => strangerCard(s))}
+                  {m.sb.map((s) => strangerCard(s, { strength: strangerContribution(state, aug, s) }))}
                 </div>
-                <div className="scv-match-front">{leaderFirst(m.sf).reverse().map((s) => strangerCard(s, s === leaderFirst(m.sf)[0] ? { strength: (strangerUnits.get(s)?.strength ?? 0) + dieBonus(bd.chips, "strangers") } : {}))}</div>
+                <div className="scv-match-front">{leaderFirst(m.sf).reverse().map((s) => strangerCard(s, { strength: strangerContribution(state, aug, s) }))}</div>
               </div>
               <MatchChips chips={bd.chips} side="strangers" testId={`rev-mods-foe-${mi}`} />
             </div>
             <div className="scv-match-vs">
-              <span className="them">{tally(total.strangers, bd.chips, "strangers")}</span><span className="x">vs</span><span className="me">{tally(total.party, bd.chips, "party")}</span>
+              <span className="them">{total.strangers}</span><span className="x">vs</span><span className="me">{total.party}</span>
             </div>
             <div className="scv-match-party">
               <div className="scv-match-line">
                 <div className="scv-match-front" {...slotProps(mi, false, `rev-mfront-${mi}`)}>
-                  {m.pf.map((i, k) => partyCard(i, { strength: partyContribution(state, m, i, false) + (k === 0 ? dieBonus(bd.chips, "party") : 0) }))}
-                  {addedTo(mi, false).map((i) => partyCard(i, { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i) }))}
+                  {m.pf.map((i) => partyCard(i, { strength: partyContribution(state, aug, i, false) }))}
+                  {addedTo(mi, false).map((i) => partyCard(i, { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i), strength: partyContribution(state, aug, i, false) }))}
                   {/* The front holds two positions, as in the battle plan: empty ones only fill it out, so a second fighter never widens the row. */}
                   {placing && Array.from({ length: Math.max(0, 2 - m.pf.length - addedTo(mi, false).length) }, (_, k) => (
                     <span key={`e${k}`} className="scv-slot-empty">drop a creature</span>
@@ -295,7 +290,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
                 </div>
                 <div className="scv-match-bg" {...slotProps(mi, true, `rev-mback-${mi}`)}>
                   <span className="scv-match-slotlbl">✦ behind</span>
-                  {[...m.pb, ...addedTo(mi, true)].map((i) => partyCard(i, m.pb.includes(i) ? { strength: partyContribution(state, m, i, true) } : { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i) }))}
+                  {aug.pb.map((i) => partyCard(i, { strength: partyContribution(state, aug, i, true), ...(m.pb.includes(i) ? {} : { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i) }) }))}
                   {m.pb.length + addedTo(mi, true).length === 0 && <span className="scv-match-hint">magic user</span>}
                 </div>
               </div>
@@ -322,7 +317,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
                   </div>
                   <div className="scv-match-front">
                     {strangerCard(s, {
-                      testId: `rev-foe-${s}`, dim: !front && !paired, strength: (strangerUnits.get(s)?.strength ?? 0) + dieBonus(chips, "strangers"),
+                      testId: `rev-foe-${s}`, dim: !front && !paired, strength: strangerContribution(state, pm, s),
                       caption: front ? "in front" : rev.deployed.strangers.length ? "held back" : undefined,
                       onPick: target ? () => tapFoe(s) : undefined,
                     })}
@@ -331,8 +326,8 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
                 <MatchChips chips={chips} side="strangers" testId={`rev-mods-foe-${s}`} />
               </div>
               <div className="scv-match-vs">
-                <span className="them">{tally(total.strangers, chips, "strangers")}</span><span className="x">vs</span>
-                <span className="me">{tally(total.party, chips, "party")}</span>
+                <span className="them">{total.strangers}</span><span className="x">vs</span>
+                <span className="me">{total.party}</span>
               </div>
               <div className="scv-match-party">
                 <div className="scv-match-line">
@@ -341,8 +336,8 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
                        onKeyDown={target ? (e) => { if (e.key === "Enter") tapFoe(s); } : undefined}
                        onDragOver={target ? (e) => e.preventDefault() : undefined}
                        onDrop={target ? (e) => { e.preventDefault(); tapFoe(s, e.dataTransfer.getData("application/x-scv-member")); } : undefined}>
-                    {paired && partyCard(paired.party, { caption: "tap to take back", strength: partyContribution(state, pm, paired.party, false) + dieBonus(chips, "party") })}
-                    {paired && addedToFoe(s, false).map((i) => partyCard(i, { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i) }))}
+                    {paired && partyCard(paired.party, { caption: "tap to take back", strength: partyContribution(state, pm, paired.party, false) })}
+                    {paired && addedToFoe(s, false).map((i) => partyCard(i, { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i), strength: partyContribution(state, pm, i, false) }))}
                     {paired && target && addedToFoe(s, false).length === 0 && <span className="scv-slot-empty">drop a creature</span>}
                     {!paired && <span className="scv-slot-empty">{target ? "pick a creature, then tap here" : "—"}</span>}
                   </div>
@@ -354,7 +349,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
                     onDrop: (e: DragEvent) => { e.preventDefault(); placeAt({ foe: s }, true, e.dataTransfer.getData("application/x-scv-member")); },
                   } : {})}>
                     <span className="scv-match-slotlbl">✦ behind</span>
-                    {paired && addedToFoe(s, true).map((i) => partyCard(i, { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i) }))}
+                    {paired && addedToFoe(s, true).map((i) => partyCard(i, { testId: `rev-join-${i}`, caption: "joining — tap to undo", onPick: () => takeBack(i), strength: partyContribution(state, pm, i, true) }))}
                     {(!paired || addedToFoe(s, true).length === 0) && <span className="scv-match-hint">magic user</span>}
                   </div>
                 </div>
@@ -438,7 +433,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
         <h3 className="scv-fight-hd">⚔ Fight · Round {fight.round} <HelpButton topics={["rc-overview", "rc-tags", "rc-roll", "fight-surprise", "fight-armed", "fight-retreat", "tip-armed"]} label="Help with the revised combat" /></h3>
         {fight.round === 1 && fight.surprise !== 0 && (
           <span className={`scv-fight-banner ${fight.surprise === 1 ? "good" : "bad"}`}>
-            {fight.surprise === 1 ? "You took them by surprise — +1 this round" : "The strangers surprised you — −1 this round"}
+            {fight.surprise === 1 ? "You took them by surprise — +1 this round" : "The strangers surprised you — +1 on their dice this round"}
           </span>
         )}
         {rev.review && <span className="scv-fight-banner" data-testid="rev-review">{rev.attacker === "strangers" ? "The attackers have chosen their targets…" : "The strangers have taken their places"}</span>}
@@ -453,6 +448,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
           <div className={"scv-match-front scv-rev-frontline is-target"} data-testid="rev-frontline" data-tutorial-action="frontline" onClick={frontSelected}
                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); dropFront(e.dataTransfer.getData("application/x-scv-member")); }}>
             <span className="scv-match-slotlbl">⚔ your front line (at least {mine.min})</span>
+            <span className="scv-rev-potential">badges show potential strength until paired</span>
             {usedChosen.map((i) => partyCard(i, { testId: `rev-front-${i}`, caption: "tap to take back", onPick: () => tapFree(i) }))}
             {usedChosen.length < mine.min && <span className="scv-slot-empty">{sel.length > 0 ? `tap here to move the ${sel.length} selected` : "select creatures, then drag or tap here"}</span>}
           </div>
@@ -462,6 +458,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
         {mine?.kind !== "deploy" && spares.length > 0 && (
           <div className="scv-match-front scv-rev-frontline" data-testid="rev-spares">
             <span className="scv-match-slotlbl">⚔ your front line — not paired</span>
+            <span className="scv-rev-potential">badges show potential strength until paired</span>
             {spares.map((i) => partyCard(i, {
               testId: `rev-spare-${i}`, selected: picked === i,
               caption: mine?.kind === "redeploy" && allMoves.some((m) => m.creature === i) ? "tap, then choose a match" : "in front",

@@ -80,12 +80,14 @@ describe("eventNotices exhaustiveness (base hardening)", () => {
     expect(out[0]!.tone).toBe("good");
   });
 
-  it("narrates a womanless Unicorn as indifferent, still guarding the treasure (GitHub #37)", () => {
+  // GitHub #37 made it indifferent; #167: the chamber may hold no treasure, so the message must not claim it guards some.
+  it("narrates a womanless Unicorn as standing aloof, with no claim of treasure (GitHub #37, #167)", () => {
     const out = eventNotices([
       { type: "reaction", outcome: "indifferent", roll: 5, certain: true },
     ]);
     expect(out).toHaveLength(1);
-    expect(out[0]!.text).toMatch(/Indifferent.*continues to guard the treasure/i);
+    expect(out[0]!.text).toMatch(/not interested in joining.*stands aloof/i);
+    expect(out[0]!.text).not.toMatch(/treasure/i);
     expect(out[0]!.tone).toBe("neutral");
   });
 
