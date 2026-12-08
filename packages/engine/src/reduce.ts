@@ -194,6 +194,16 @@ function startStatueFight(state: GameState, taker: number | undefined, returning
   return [{ type: "statueAttacks", returning }, { type: "fightStarted", surprise: 0 }, ...beginRevised(state)];
 }
 
+/** The peace the party made with an area's strangers ends with them (GitHub #169): left in place, the mark parked every later visit's
+ *  treasure as "guarded" by nobody. The indifference count goes too, so a newcomer is met afresh. */
+function forgetPeace(state: GameState): void {
+  if (!state.pacifiedAreas?.includes(state.partyArea)) return;
+  state.pacifiedAreas = state.pacifiedAreas.filter((i) => i !== state.partyArea);
+  state.areas[state.partyArea]!.indiffCount = 0;
+  delete state.indiffCounts?.[state.partyArea];
+  state.indiffStreak = 0;
+}
+
 /** Extension kit (SC-EXT-21, design US-13): a Demon in `state.strangers` is met like any other stranger: the party tests it, and the leader's table
  *  decides (Demon 1-5 hostile, 6 indifferent; Peter's rules, R-02). It used to force combat with no reaction test (changed 2026-11-12, GitHub #54,
  *  MSW). A Demon joins whoever is already in the area, and one that arrives where the party had made peace with the strangers is a newcomer the
@@ -278,6 +288,7 @@ function finalizeRound(state: GameState): GameEvent[] {
     const unicornAside = state.fight?.unicornAside ?? 0;
     state.fight = null;
     state.party.forEach((m) => { m.potionActive = false; });
+    if (!area.contents.some(isGuardCode)) forgetPeace(state);
     events.push({ type: "fightWon" });
     if (unicornAside > 0 && hasWoman(state)) {   // the Unicorn that hung back is now approached, and joins (GitHub #83)
       let joined = 0;
@@ -588,6 +599,7 @@ function settleChamber(state: GameState, freshEntry: boolean, events: GameEvent[
   // Extension kit (SC-EXT-21): a Demon parked into an area the party had already pacified is a newcomer, so the area is no longer pacified
   // (otherwise `settlePacifiedArea` would re-park it unmet every re-entry). It is then met like any stranger below.
   unpacifyForDemon(state);
+  if (state.strangers.length === 0) forgetPeace(state);   // also repairs a game saved with the mark still on a cleared chamber
   // Permanently indifferent to this party (§Reactions): the party may walk freely through (any exit)
   // — so park the guards to the tile and go to explore for full traversal — but it may also still
   // CHOOSE to attack them (selectors offers an Attack action; the guarded treasure stays out of reach

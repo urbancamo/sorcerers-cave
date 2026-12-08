@@ -644,41 +644,56 @@ describe("RevisedFightSurface", () => {
     expect(screen.getByText(/took them by surprise|surprised you/i)).toBeInTheDocument();
   });
 
-  it("a badge counts the die bonus: the side with surprise shows its strength plus one, on the party and on the strangers", () => {
-    const badge = (surprise: 1 | -1 | 0, tid: string, foe: boolean) => {
+  // GitHub #168: badges and tallies are strength only; surprise, the Ring and curses go on the die, and the chips say so.
+  it("neither badge nor tally counts a die bonus, for the side with surprise on either side", () => {
+    const shown = (surprise: 1 | -1 | 0) => {
       const st: GameState = structuredClone(attacking([OGRE], { surpriseReady: true }));
       st.fight!.surprise = surprise; st.fight!.round = 1; st.fight!.rev!.attacker = surprise < 0 ? "strangers" : "party";
-      st.fight!.rev!.matches = [{ pf: [0], pb: [], sf: [0], sb: [] }];
-      const { unmount } = render(<RevisedFightSurface state={st} dispatch={vi.fn()} cards={cards} />);
-      const n = Number(screen.getByTestId(tid).querySelector(foe ? ".scv-match-foes .scv-fc-badge" : ".scv-fc-badge")!.textContent);
-      unmount();
-      return n;
-    };
-    expect(badge(1, "rev-mfront-0", false)).toBe(badge(0, "rev-mfront-0", false) + 1);   // the party's surprise
-    const foe = (sp: 1 | -1 | 0) => {
-      const st: GameState = structuredClone(attacking([OGRE], { surpriseReady: true }));
-      st.fight!.surprise = sp; st.fight!.round = 1; st.fight!.rev!.attacker = sp < 0 ? "strangers" : "party";
+      delete st.fight!.rev!.bonus;
       st.fight!.rev!.matches = [{ pf: [0], pb: [], sf: [0], sb: [] }];
       const { container, unmount } = render(<RevisedFightSurface state={st} dispatch={vi.fn()} cards={cards} />);
-      const n = Number(container.querySelector(".scv-match-foes .scv-fc-badge")!.textContent);
-      unmount();
-      return n;
-    };
-    // the tally between the sides counts it too, so a lone fighter's badge and its side of the tally agree
-    const tally = (sp: 1 | -1) => {
-      const st: GameState = structuredClone(attacking([OGRE], { surpriseReady: true }));
-      st.fight!.surprise = sp; st.fight!.round = 1; st.fight!.rev!.attacker = sp < 0 ? "strangers" : "party";
-      st.fight!.rev!.matches = [{ pf: [0], pb: [], sf: [0], sb: [] }];
-      const { container, unmount } = render(<RevisedFightSurface state={st} dispatch={vi.fn()} cards={cards} />);
-      const r = { me: container.querySelector(".scv-match-vs .me")!.textContent, them: container.querySelector(".scv-match-vs .them")!.textContent,
-        myBadge: container.querySelector(".scv-match-party .scv-fc-badge")!.textContent, foeBadge: container.querySelector(".scv-match-foes .scv-fc-badge")!.textContent };
+      const r = [".scv-match-party .scv-fc-badge", ".scv-match-foes .scv-fc-badge", ".scv-match-vs .me", ".scv-match-vs .them"]
+        .map((q) => container.querySelector(q)!.textContent);
       unmount();
       return r;
     };
-    expect(tally(1).me).toBe(tally(1).myBadge);
-    expect(tally(-1).them).toBe(tally(-1).foeBadge);
-    expect(foe(-1)).toBe(foe(0) + 1);   // the strangers' surprise
-    expect(foe(1)).toBe(foe(0));        // and not when it is the party's
+    expect(shown(0)).toEqual(["3", "5", "3", "5"]);
+    expect(shown(1)).toEqual(shown(0));
+    expect(shown(-1)).toEqual(shown(0));
+  });
+
+  it("badges show what each creature adds to this match: a shielded Spectre and the Woman holding it off add nothing (GitHub #168)", () => {
+    const party = [{ creatureId: 6, status: 0 as const, dragonKills: 0, treasure: [20], borne: [20] }, { creatureId: 17, status: 0 as const, dragonKills: 0, treasure: [] }];
+    const s: GameState = structuredClone(attacking([OGRE], { party }));
+    s.strangers = [9];
+    s.fight!.surprise = 1;
+    s.fight!.round = 1;
+    s.fight!.rev!.attacker = "party";
+    s.fight!.rev!.matches = [{ pf: [0, 1], pb: [], sf: [0], sb: [] }];
+    delete s.fight!.rev!.bonus;
+    const { container } = render(<RevisedFightSurface state={s} dispatch={vi.fn()} cards={cards} />);
+    const badges = (q: string) => [...container.querySelectorAll(`${q} .scv-fc-badge`)].map((e) => e.textContent);
+    expect(badges(".scv-match-party")).toEqual(["0", "1"]);
+    expect(badges(".scv-match-foes")).toEqual(["0"]);
+    expect(container.querySelector(".scv-match-vs .me")).toHaveTextContent(/^1$/);
+    expect(container.querySelector(".scv-match-vs .them")).toHaveTextContent(/^0$/);
+  });
+
+  it("says the strangers' surprise is +1 on their dice, not a −1", () => {
+    const st: GameState = structuredClone(attacking([OGRE]));
+    st.fight!.surprise = -1; st.fight!.round = 1;
+    render(<RevisedFightSurface state={st} dispatch={vi.fn()} cards={cards} />);
+    expect(screen.getByText("The strangers surprised you — +1 on their dice this round")).toBeInTheDocument();
+  });
+
+  it("labels the badges in an unpaired front line as potential strength", () => {
+    const defending: GameState = structuredClone(attacking([OGRE, TROLL]));
+    defending.fight!.rev!.attacker = "strangers";
+    defending.fight!.rev!.matches = [];
+    defending.fight!.pending = { by: "party", kind: "deploy", min: 2 };
+    defending.fight!.rev!.step = "deploy";
+    render(<RevisedFightSurface state={defending} dispatch={vi.fn()} cards={cards} />);
+    expect(screen.getByTestId("rev-frontline")).toHaveTextContent(/potential strength until paired/i);
   });
 
   it("offers help for the step it is waiting on, opening upward beside the actions", () => {

@@ -177,6 +177,12 @@ export type GameEvent =
       partyTotal: number;
       enemyTotal: number;
       result: "partyWon" | "enemyWon" | "tie";
+      // The sum behind each total, for the dice pop-up: the side's total effective strength and what was added to its die.
+      // Sent by the revised round engine only.
+      partyStrength?: number;
+      enemyStrength?: number;
+      partyMods?: { label: string; value: number }[];
+      enemyMods?: { label: string; value: number }[];
     }
   // Revised round engine: what each side put where. Indices are `state.party` / `state.strangers` positions at the time.
   | { type: "deployed"; side: "party" | "strangers"; creatures: number[] }

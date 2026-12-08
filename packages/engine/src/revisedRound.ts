@@ -213,19 +213,27 @@ export function partyContribution(state: GameState, m: RevMatch, i: number, back
   return partyMagicOff ? frontStrength(mem, state) - casterMP(mem, state) : frontStrength(mem, state);
 }
 
+/** What stranger `s` adds to match `m`: its strength if it stands in the front line, and its magic from either line, as a Magic Shield
+ *  facing it leaves it. `matchStrength` sums these, and the fight screen shows the same number on the stranger's badge (GitHub #168). */
+export function strangerContribution(state: GameState, m: RevMatch, s: number): number {
+  const mp = strangerMP(state, s);
+  const magic = matchShielded(state, m.pf) && mp > 0 ? shieldedMP(state.strangers[s]!, mp) : mp;
+  return (m.sf.includes(s) ? strangerFS(state, s) : 0) + magic;
+}
+
 /** The two sides' totals in one match (Fighting a Match, steps i and ii): the same arithmetic as the legacy preview, for the match as it
  *  stands. A Shield also wards stranger casters backing the match (the card). */
 export function matchStrength(state: GameState, m: RevMatch): Strength {
   const party = m.pf.reduce((a, i) => a + partyContribution(state, m, i, false), 0) + m.pb.reduce((a, i) => a + partyContribution(state, m, i, true), 0);
   const shieldStalemate = isShieldStalemate(state, { front: m.pf, backers: m.pb, strangers: m.sf });
-  const shielded = matchShielded(state, m.pf), ward: Strength["ward"] = [];
-  const wardedMP = (s: number): number => {
-    const sid = state.strangers[s]!, base = strangerMP(state, s);
-    if (!shielded || base === 0) return base;
-    if (!shieldStalemate) ward.push({ creatureId: sid, mode: sid === C_SORCERER || sid === C_APPRENTICE ? "weaken" : "nullify" });
-    return shieldedMP(sid, base);
-  };
-  const strangers = [...m.sf, ...m.sb].reduce((a, s) => a + (m.sf.includes(s) ? strangerFS(state, s) : 0) + wardedMP(s), 0);
+  const ward: Strength["ward"] = [];
+  if (matchShielded(state, m.pf) && !shieldStalemate) {
+    for (const s of [...m.sf, ...m.sb]) {
+      const sid = state.strangers[s]!;
+      if (strangerMP(state, s) > 0) ward.push({ creatureId: sid, mode: sid === C_SORCERER || sid === C_APPRENTICE ? "weaken" : "nullify" });
+    }
+  }
+  const strangers = [...m.sf, ...m.sb].reduce((a, s) => a + strangerContribution(state, m, s), 0);
   return { party, strangers, shieldStalemate, ward };
 }
 
@@ -663,12 +671,20 @@ function fightMatches(state: GameState): GameEvent[] {
     for (const w of str.ward) events.push({ type: "shieldWarded", creatureId: w.creatureId, mode: w.mode });
     const partyRoll = rollDieForState(state), enemyRoll = rollDieForState(state);
     const partyTotal = fightTotal(str.party, partyRoll, b.party), enemyTotal = fightTotal(str.strangers, enemyRoll, b.strangers);
+    // Itemise the die bonuses by the same chips the fight screen shows. The bonus is fixed for the round, so if a curse has changed since
+    // (and the chips no longer add up to it) it is sent as one unnamed item.
+    const chips = matchModifiers(state, m).chips.filter((c) => c.roll);
+    const modsFor = (side: "party" | "strangers", bonus: number): { label: string; value: number }[] => {
+      const own = chips.filter((c) => c.side === side).map((c) => ({ label: c.label, value: c.value }));
+      return own.reduce((n, c) => n + c.value, 0) === bonus ? own : [{ label: "bonus", value: bonus }];
+    };
     rev.progress = true;
     events.push({
       type: "combatRoll",
       party: m.pf.concat(m.pb).map((i) => CREATURES[state.party[i]!.creatureId]!.name).join(" + "),
       enemy: m.sf.concat(m.sb).map((s) => CREATURES[state.strangers[s]!]!.name).join(" + "),
       partyRoll, enemyRoll, partyTotal, enemyTotal,
+      partyStrength: str.party, enemyStrength: str.strangers, partyMods: modsFor("party", b.party), enemyMods: modsFor("strangers", b.strangers),
       result: partyTotal > enemyTotal ? "partyWon" : enemyTotal > partyTotal ? "enemyWon" : "tie",
     });
     if (partyTotal === enemyTotal) continue;   // a tie is unresolved: the match persists
