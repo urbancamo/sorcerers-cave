@@ -7,7 +7,7 @@ anonymously, so a player who finds the URL sees only a sign-in form.
 
 Sign-in is an email address and a password (Convex Auth's Password provider, `convex/auth.ts`). The address is only the
 username: nothing is ever emailed. Accounts made before 2026-11-30 may still have a short name until renamed with `admin:renameUser`. **Public sign-up is closed**:
-the provider's `profile` gate refuses every flow except sign-in, and there is no password change or recovery. Accounts are
+the provider's `profile` gate refuses every flow except sign-in. A password is changed from inside the panel or with an admin-issued reset link (below); there is no emailed "forgot password". Accounts are
 created from the command line, with the roles they hold:
 
 | Role | Opens |
@@ -33,9 +33,16 @@ The Users tab (`USER` role) lists the login accounts, lets you add and delete us
   where **New link** replaces the link (the old one stops working) and **Cancel invite** removes it. The login is created when the
   password is set, with the roles chosen at invite time. They then sign in at `/login`.
 - **Edit roles:** inline, per user. At least one role is required. You cannot change your own roles.
+- **Reset password:** for someone who has forgotten theirs. The row's **Reset password** button makes a one-time link, shown once like an
+  invite, for you to send. They open it and choose a new password (at least 10 characters); using it signs them out everywhere. Until
+  then their current password keeps working. A new link replaces any earlier one for them, the waiting list marks it *password reset*, and
+  **New link** / **Cancel invite** work on it as on an invite. It is the same `invites` table (a row with `resetUserId`) and the same page. A `SYSTEM` user's
+  reset needs a `SYSTEM` admin.
+- **Change your own password:** the **Change password** button in the panel's header asks for the current password and a new one, and signs
+  your other sessions out (this one stays). Wrong guesses count against a per-user limit (`passwordChange`, 10 an hour, adjustable in the System tab).
 - **Delete:** two presses. It removes the login, its sessions and refresh tokens, so they cannot sign in again. Their games and recorded
   statistics are kept. You cannot delete yourself. From the command line, `npx convex run admin:deleteUser '{"username":"<name>"}'`
-  (add `--prod` for production) does the same without the panel's guards, and also cancels a waiting invite under that name.
+  (add `--prod` for production) does the same without the panel's guards, and also cancels a waiting invite or reset link under that name.
 - **SYSTEM is guarded:** only a `SYSTEM` user can grant or remove `SYSTEM`, invite someone with it, or delete or manage a `SYSTEM` user, so a
   `USER` admin cannot promote themselves.
 - **Security of the link:** the token is a random UUID and only its SHA-256 hash is stored (table `invites`), so a copy of the database does not
@@ -84,4 +91,4 @@ and `settings.setOptions` needs SYSTEM. An option never set reads as its default
 
 ## Deferred
 
-Moving to Convex Auth 2.0 (it has no usable anonymous sign-in yet, which the players rely on). Password change and recovery are not built: an admin can issue a new set-password link only for a user who has not set one yet (to reset a password, delete the user and invite them again, or use `admin:setPassword` from the CLI).
+Moving to Convex Auth 2.0 (it has no usable anonymous sign-in yet, which the players rely on). An emailed "forgot password" is not built (nothing is ever emailed); an admin issues a reset link from the Users tab instead.

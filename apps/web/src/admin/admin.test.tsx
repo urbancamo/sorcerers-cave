@@ -12,9 +12,10 @@ vi.mock("convex/react", () => ({
   useQuery: (ref: unknown, args: unknown) => (args === "skip" || ref !== "roles.me" ? undefined : me),
   usePaginatedQuery: () => ({ results: [], status: "Exhausted", loadMore: vi.fn() }),
   useMutation: () => vi.fn(),
+  useAction: () => vi.fn(),
   useConvex: () => ({ query: vi.fn() }),
 }));
-vi.mock("../../convex/_generated/api", () => ({ api: { roles: { me: "roles.me" }, storyAdmin: { overview: "s.overview", updateSettings: "s.update" }, analytics: { summary: "a.summary", history: "a.history", liveGames: "a.live" }, game: { startTestGame: "s", restoreTestScenario: "r", replayByCode: "p" } } }));
+vi.mock("../../convex/_generated/api", () => ({ api: { invites: { changePassword: "i.change" }, roles: { me: "roles.me" }, storyAdmin: { overview: "s.overview", updateSettings: "s.update" }, analytics: { summary: "a.summary", history: "a.history", liveGames: "a.live" }, game: { startTestGame: "s", restoreTestScenario: "r", replayByCode: "p" } } }));
 vi.mock("../game/PartySelect", () => ({ PartySelect: () => <div>party select</div> }));
 vi.mock("../game/ScenarioBrowser", () => ({ ScenarioBrowserModal: () => <div>scenario browser</div> }));
 vi.mock("../game/ReplayView", () => ({ ReplayView: () => <div>replay</div> }));

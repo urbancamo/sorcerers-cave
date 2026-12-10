@@ -98,6 +98,8 @@ export default defineSchema({
     expiresAt: v.number(),
     createdAt: v.number(),
     createdBy: v.id("users"),
+    // Set for a password-reset link: the existing login whose password the link replaces (no new account is made).
+    resetUserId: v.optional(v.id("users")),
   })
     .index("by_tokenHash", ["tokenHash"])
     .index("by_username", ["username"]),

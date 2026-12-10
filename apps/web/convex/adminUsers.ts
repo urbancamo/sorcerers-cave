@@ -43,7 +43,7 @@ export const list = query({
     const invites = await ctx.db.query("invites").take(200);
     return {
       users: users.map((u) => ({ id: u._id, username: u.email!, roles: u.roles ?? [], createdAt: u._creationTime })),
-      pending: invites.map((i) => ({ id: i._id, username: i.username, roles: i.roles, createdAt: i.createdAt, expiresAt: i.expiresAt })),
+      pending: invites.map((i) => ({ id: i._id, username: i.username, roles: i.roles, createdAt: i.createdAt, expiresAt: i.expiresAt, reset: i.resetUserId !== undefined })),
     };
   },
 });
@@ -78,6 +78,23 @@ export const reissue = mutation({
     const expiresAt = Date.now() + INVITE_TTL_MS;
     await ctx.db.patch(inviteId, { tokenHash: await hashToken(token), expiresAt });
     return { token, expiresAt };
+  },
+});
+
+/** A link for a user who has forgotten their password: they use it once to choose a new one. Replaces any earlier link for them, and
+ *  leaves the current password working until the link is used (so issuing one locks nobody out). Like an invite, it is shown once. */
+export const resetPassword = mutation({
+  args: { userId: v.id("users") },
+  handler: async (ctx, { userId }) => {
+    const me = await caller(ctx);
+    const target = await adminUser(ctx, userId);
+    needSystem((target.roles ?? []).includes("SYSTEM"), me.isSystem);
+    const username = target.email!;
+    for (const old of await ctx.db.query("invites").withIndex("by_username", (q) => q.eq("username", username)).take(20)) await ctx.db.delete(old._id);
+    const token = newToken();
+    const now = Date.now();
+    await ctx.db.insert("invites", { username, roles: target.roles ?? [], tokenHash: await hashToken(token), expiresAt: now + INVITE_TTL_MS, createdAt: now, createdBy: me.id, resetUserId: userId });
+    return { token, expiresAt: now + INVITE_TTL_MS };
   },
 });
 
@@ -134,6 +151,9 @@ export async function deleteLogin(ctx: MutationCtx, userId: Id<"users">): Promis
     for (const c of await ctx.db.query("authVerificationCodes").withIndex("accountId", (q) => q.eq("accountId", a._id)).collect()) await ctx.db.delete(c._id);
     await ctx.db.delete(a._id);
   }
+  // A pending reset link for this login goes with it.
+  const gone = await ctx.db.get(userId);
+  if (gone?.email) for (const i of await ctx.db.query("invites").withIndex("by_username", (q) => q.eq("username", gone.email!)).take(20)) await ctx.db.delete(i._id);
   // The row itself may already be gone (an orphaned account, cleared by admin:deleteUser): the rest is still removed.
   if (await ctx.db.get(userId)) await ctx.db.delete(userId);
 }

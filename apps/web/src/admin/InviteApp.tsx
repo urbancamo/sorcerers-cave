@@ -13,7 +13,8 @@ export default function InviteApp({ token }: { token: string }) {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  // Remember which kind of link it was: once it is used up, `who` turns null.
+  const [done, setDone] = useState<{ username: string; reset: boolean } | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -21,7 +22,7 @@ export default function InviteApp({ token }: { token: string }) {
     setBusy(true);
     setError(null);
     try {
-      setDone((await redeem({ token, password })).username);
+      setDone({ username: (await redeem({ token, password })).username, reset: !!who?.reset });
     } catch (err) {
       setError(errorText(err));
     }
@@ -33,7 +34,7 @@ export default function InviteApp({ token }: { token: string }) {
       <main className="scv-admin scv-admin-login">
         <section className="scv-panel scv-admin-card">
           <h1 className="scv-admin-title">Password set</h1>
-          <p className="scv-admin-note">Your account <strong>{done}</strong> is ready.</p>
+          <p className="scv-admin-note">{done.reset ? <>The password for <strong>{done.username}</strong> is changed.</> : <>Your account <strong>{done.username}</strong> is ready.</>}</p>
           <a className="scv-primary scv-admin-link" href="/login">Sign in</a>
         </section>
       </main>
@@ -52,9 +53,9 @@ export default function InviteApp({ token }: { token: string }) {
   }
   return (
     <main className="scv-admin scv-admin-login">
-      <form className="scv-panel scv-bug-form scv-admin-card" onSubmit={(e) => void submit(e)} aria-label="Set your password">
-        <h1 className="scv-admin-title">Set your password</h1>
-        <p className="scv-admin-note">Choose a password for <strong>{who.username}</strong>. Use at least {MIN_PASSWORD} characters.</p>
+      <form className="scv-panel scv-bug-form scv-admin-card" onSubmit={(e) => void submit(e)} aria-label={who.reset ? 'Choose a new password' : 'Set your password'}>
+        <h1 className="scv-admin-title">{who.reset ? 'Choose a new password' : 'Set your password'}</h1>
+        <p className="scv-admin-note">Choose {who.reset ? 'a new ' : 'a '}password for <strong>{who.username}</strong>. Use at least {MIN_PASSWORD} characters.</p>
         <div className="scv-bug-field">
           <div className="scv-bug-head"><label htmlFor="scv-inv-pass">Password</label></div>
           <input id="scv-inv-pass" type="password" value={password} autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />

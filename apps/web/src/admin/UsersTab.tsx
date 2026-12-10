@@ -31,7 +31,7 @@ function RoleBoxes({ value, onChange, canSystem, idPrefix }: { value: Role[]; on
 const roleText = (roles: Role[]) => (roles.length ? roles.map((r) => ALL_ROLES.find((x) => x.role === r)?.label ?? r).join(', ') : 'none');
 
 /** The one-time link, to copy and send. The server keeps only a hash, so it cannot be shown again; "New link" makes another. */
-function InviteLink({ username, url, onClose }: { username: string; url: string; onClose: () => void }) {
+function InviteLink({ username, url, reset, onClose }: { username: string; url: string; reset?: boolean; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); setCopied(true); } catch { setCopied(false); }
@@ -39,7 +39,7 @@ function InviteLink({ username, url, onClose }: { username: string; url: string;
   return (
     <section className="scv-panel scv-admin-card scv-users-link" aria-label="Invite link">
       <h3 className="scv-admin-h2">Link for {username}</h3>
-      <p className="scv-admin-note">Send this link to them. They use it once to choose their own password, and it expires in 7 days. It is shown only now.</p>
+      <p className="scv-admin-note">Send this link to them. They use it once to choose {reset ? 'a new' : 'their own'} password, and it expires in 7 days. It is shown only now.{reset && ' Their current password keeps working until they do.'}</p>
       <div className="scv-users-linkrow">
         <input readOnly value={url} aria-label="Invite link" onFocus={(e) => e.currentTarget.select()} />
         <button className="scv-primary" type="button" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy'}</button>
@@ -66,11 +66,12 @@ export function UsersTab({ roles, selfId }: { roles: Role[]; selfId: string | nu
   const setRoles = useMutation(api.adminUsers.setRoles);
   const remove = useMutation(api.adminUsers.remove);
   const reissue = useMutation(api.adminUsers.reissue);
+  const resetPassword = useMutation(api.adminUsers.resetPassword);
   const removeInvite = useMutation(api.adminUsers.removeInvite);
   const isSystem = roles.includes('SYSTEM');
   const [username, setUsername] = useState('');
   const [newRoles, setNewRoles] = useState<Role[]>(['TEST']);
-  const [link, setLink] = useState<{ username: string; url: string } | null>(null);
+  const [link, setLink] = useState<{ username: string; url: string; reset?: boolean } | null>(null);
   const [editing, setEditing] = useState<{ id: Id<'users'>; roles: Role[] } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const now = Date.now();
@@ -92,7 +93,7 @@ export function UsersTab({ roles, selfId }: { roles: Role[]; selfId: string | nu
   return (
     <div className="scv-users">
       {err && <p className="scv-resume-err" role="alert">{err}</p>}
-      {link && <InviteLink username={link.username} url={link.url} onClose={() => setLink(null)} />}
+      {link && <InviteLink username={link.username} url={link.url} reset={link.reset} onClose={() => setLink(null)} />}
 
       <form className="scv-panel scv-bug-form scv-admin-card" onSubmit={add} aria-label="Add a user">
         <h2 className="scv-admin-h2">Add a user</h2>
@@ -130,6 +131,8 @@ export function UsersTab({ roles, selfId }: { roles: Role[]; selfId: string | nu
                     ) : !me && canTouch(u.roles) ? (
                       <>
                         <button className="scv-ghost" type="button" aria-label={`Edit roles of ${u.username}`} onClick={() => setEditing({ id: u.id, roles: u.roles })}>Edit roles</button>
+                        <button className="scv-ghost" type="button" aria-label={`Reset password of ${u.username}`}
+                                onClick={() => void run(async () => { const { token } = await resetPassword({ userId: u.id }); setLink({ username: u.username, url: linkFor(token), reset: true }); })}>Reset password</button>
                         <Confirm label="Delete" what={u.username} onConfirm={() => void run(() => remove({ userId: u.id }))} />
                       </>
                     ) : null}
@@ -150,14 +153,14 @@ export function UsersTab({ roles, selfId }: { roles: Role[]; selfId: string | nu
               <tbody>
                 {data.pending.map((p) => (
                   <tr key={p.id}>
-                    <td>{p.username}</td>
+                    <td>{p.username}{p.reset && <span className="scv-an-tag">password reset</span>}</td>
                     <td>{roleText(p.roles)}</td>
                     <td>{p.expiresAt <= now ? 'Expired' : `Expires ${ago(p.expiresAt, now) === 'just now' ? 'soon' : new Date(p.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}</td>
                     <td className="scv-users-actions">
                       {canTouch(p.roles) && (
                         <>
                           <button className="scv-ghost" type="button" aria-label={`New link for ${p.username}`}
-                                  onClick={() => void run(async () => { const { token } = await reissue({ inviteId: p.id }); setLink({ username: p.username, url: linkFor(token) }); })}>New link</button>
+                                  onClick={() => void run(async () => { const { token } = await reissue({ inviteId: p.id }); setLink({ username: p.username, url: linkFor(token), reset: p.reset }); })}>New link</button>
                           <Confirm label="Cancel invite" what={p.username} onConfirm={() => void run(() => removeInvite({ inviteId: p.id }))} />
                         </>
                       )}
