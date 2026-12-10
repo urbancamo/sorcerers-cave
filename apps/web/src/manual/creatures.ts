@@ -23,7 +23,7 @@ export const CREATURES: Section = {
     { id: 'reaction-results', title: 'Friendly, indifferent, hostile', brief: 'Friends join you; the indifferent can be tested again; the hostile strike first.', cards: cards('creature', '*'), screens: ['encounter'], blocks: [
       list(
         '**Friendly** — they join your party as allies, and the chamber\'s treasure is yours.',
-        '**Indifferent** — they ignore you for now. Next turn you may test again, attack, or leave. Test to indifferent **three times** and they become *permanently* indifferent: you may walk on out by any exit, though the treasure stays guarded, and they stay indifferent if you return.',
+        '**Indifferent** — they ignore you for now. Next turn you may test again, attack, or leave. Test to indifferent **three times** and they become *permanently* indifferent: you may walk on out by any exit, though the treasure stays guarded, and they stay indifferent if you return. If you attack and slay them, that peace is over: treasure you leave there can be collected on a later visit.',
         '**Hostile** — they attack at once, and a round is fought with the strangers holding the advantage of surprise.',
       ),
     ] },
@@ -97,6 +97,7 @@ export const CREATURES: Section = {
     ] },
     { id: 'creature-spectre', title: 'Spectre', cards: cards('creature', 'Spectre'), blocks: [
       p('Cannot be harmed by ordinary blows. Without magic or the **Magic Sword** in hand, it slays your strongest member each round.'),
+      p('A **Magic Shield** facing it blocks its whole attack, so only your side can score.', 'extensionKit'),
       p('The **Eye of God** destroys spectres outright, whether your party carries it or it lies in the chamber; the **Talisman** drives them off on level 4 or deeper.'),
     ] },
     { id: 'creature-sorcerer', title: 'The Sorcerer', cards: cards('creature', 'Sorcerer'), blocks: [
@@ -109,7 +110,7 @@ export const CREATURES: Section = {
       p('Fighting strength 4, no magic, carries nothing, worth 4 points if it walks out with you. You cannot recruit it — you can only meet it. Tested on its own it is **always friendly**.'),
       list(
         '**It needs a Woman.** A Unicorn joins only a party with a living Woman or Woman Hero.',
-        '**Without one it is indifferent.** It cannot join you and simply guards the treasure, like any indifferent stranger: test it up to three times and the chamber is quiet for you from then on, or attack it. A Thief may steal one treasure from under its nose, whereupon it turns hostile.',
+        '**Without one it is indifferent.** It cannot join you and stands aloof, guarding any treasure there, like any indifferent stranger: test it up to three times and the chamber is quiet for you from then on, or attack it. A Thief may steal one treasure from under its nose, whereupon it turns hostile.',
         '**It leaves with the last Woman — but not mid-fight.** When the last living Woman or Woman Hero falls, a Unicorn that is in a fight keeps fighting to protect itself (in the revised combat, only while it is matched with a foe; if a round leaves it unmatched it goes at once). As soon as no fight is going on — it won, or you retreated, or the Woman was lost outside a fight — it leaves the party and stays in that chamber as an indifferent guard, just like a Unicorn you meet without a Woman. A retreat leaves it behind. **If the Unicorn is the last one left**, it turns indifferent and is no longer a member of the party, so nobody is left and the party does not survive.',
         '**It hangs back from the others** (new games). It may not be approached until the strangers with it have been befriended, found indifferent or slain. When your party holds a Woman or Woman Hero and the others test **indifferent**, the Unicorn joins you at once. If you fight them, it stays out of the fight and joins you when you win. Without a Woman it stays with the group, as above. A Unicorn **found with a Woman or Woman Hero** among the strangers stays loyal to her: it never joins you while she is there, and in a fight it fights alongside her. If she falls mid-fight the Unicorn steps back at once, indifferent, while the fight goes on; once the fight is won it joins a party that holds a Woman, and otherwise stays indifferent.',
         '**As an ally** it fights in the front line at strength 4 and cannot carry treasure.',

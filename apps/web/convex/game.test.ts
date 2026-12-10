@@ -211,6 +211,15 @@ test("applyAction accepts a resolveRound action carrying matches (arg validator)
   })).resolves.toBeDefined();
 });
 
+test("applyAction accepts a chooseQuarrel action carrying the chosen members (arg validator)", async () => {
+  const t = convexTest(schema, modules);
+  const { as } = await asUser(t);
+  const id = await as.mutation(api.game.newGame, { seed: 1, picks: [0] });
+  // Not in a quarrel, so the engine blocks it: what matters is that the validator lets it reach the engine.
+  const res = await as.mutation(api.game.applyAction, { id, action: { type: "chooseQuarrel", members: [0] } });
+  expect(res.events).toEqual([{ type: "blocked" }]);
+});
+
 test("applyAction accepts a spareSorcerer action carrying its destination area (arg validator)", async () => {
   const t = convexTest(schema, modules);
   const { as } = await asUser(t);

@@ -3,7 +3,7 @@ import { readAutoRoll } from "./autoRoll";
 import { HazardCardPiece } from "./HazardCardPiece";
 import type { CardArt } from "../data/manifest";
 
-export type DieSpec = { value: number; name?: string; total?: number; outcome?: "win" | "lose" | "tie" };
+export type DieSpec = { value: number; name?: string; total?: number; sum?: string; outcome?: "win" | "lose" | "tie" };
 /** A reaction lane has only `enemy`; a combat lane has both sides (shown side by side). */
 export type Lane = { party?: DieSpec; enemy: DieSpec };
 
@@ -79,7 +79,8 @@ export function DiceRoll({
         >
           {face}
         </div>
-        {settled && spec.total !== undefined && <span className="scv-dice-total">= {spec.total}</span>}
+        {settled && spec.sum && <span className="scv-dice-sum">{spec.sum}</span>}
+        {settled && spec.total !== undefined && <span className="scv-dice-total">= {spec.total}{spec.total === 0 ? " · no score" : ""}</span>}
       </div>
     );
   };

@@ -5,7 +5,7 @@ import { rollDieForState } from "./rng";
 import { ALL_CREATURES as CREATURES } from "./data/creatures";
 import { ALL_TREASURES } from "./data/treasures";
 import { dropSharedChestsForFight } from "./chest";
-import { frontStrength, casterMP, partyRollBonus, isCaster } from "./combat";
+import { frontStrength, casterMP, partyRollBonus, isCaster, fightTotal } from "./combat";
 import { eyePresent, ringInvincible, activeCurses, eyeForsakenByDeath, markDied, slaySorcerer, shieldWardActive } from "./effects";
 import { equipStrangers } from "./strangerEquip";
 import { inUse } from "./loot";
@@ -88,8 +88,12 @@ const shieldOnlyQualifies = (state: GameState, m: PartyMember, sid: number): boo
   !(sid === C_DEMON && canAxeDemon(state, m)) &&
   canShieldStalemate(state, m);
 
+/** The fight screens' note on a foe whose whole attack the Magic Shield has nullified (`fightTotal` then ignores its die). */
+export const ATTACK_BLOCKED = "Magic Shield blocks the attack — its die adds nothing";
+
 /** Is party member `i` only holding these foes off: all of them magic-only (Spectre/Demon), and the Shield the sole way it can face
- *  them? Such a bearer, in the front line, adds no strength and cannot be killed by them (SC-EXT-47; GitHub #160, #161). */
+ *  them? Such a bearer, in the front line, adds no strength against them (SC-EXT-47; GitHub #160, #161). Nobody needs protecting by
+ *  name: the Shield nullifies the foes' whole attack, which `fightTotal` then leaves at nothing. */
 export const holdsOffByShield = (state: GameState, i: number, strangers: readonly number[]): boolean =>
   strangers.length > 0 && strangers.every((si) => {
     const sid = state.strangers[si]!;
@@ -419,6 +423,8 @@ export function previewPlan(state: GameState, plan: BattlePlan): PlanPreview {
     // already renders per matchup — no FightSurface changes needed to surface it before rolling.
     if (stalemate) modifiers.push({ label: "Magic Shield — a standoff, neither side can be harmed", value: 0, side: "party", roll: false });
 
+    if (!stalemate && shieldWard.length > 0 && enemyStr <= 0) modifiers.push({ label: ATTACK_BLOCKED, value: 0, side: "enemy", roll: false });
+
     return { front: mt.front, backers: mt.backers, strangers: mt.strangers, attached: mt.attached, enemyBackers: mt.enemyBackers, partyStr, enemyStr, modifiers, shieldWard, stalemate };
   });
 
@@ -494,7 +500,6 @@ export function resolvePlannedRound(state: GameState, plan: BattlePlan): GameEve
   // list before a later one is fought (felling the Sorcerer sends an allied Apprentice away), so the members are fixed here,
   // by identity, rather than looked up by index as each match comes up.
   const roster = [...state.party];
-  const shieldHeld = new Set(matches.flatMap((mt) => mt.front.filter((i) => holdsOffByShield(state, i, mt.strangers)).map((i) => roster[i]!)));
   for (const mt of matches) {
     // Bug fix 2026-08-09 (SC-EXT-40): a Magic Shield stalemate never rolls — "the spectre or demon
     // is simply ignored for that round; neither it nor the shield bearer will be killed." No dice,
@@ -506,8 +511,8 @@ export function resolvePlannedRound(state: GameState, plan: BattlePlan): GameEve
     const front = mt.front.map((i) => roster[i]!);
     const partyRoll = rollDieForState(state);
     const enemyRoll = rollDieForState(state);
-    const partyTotal = mt.partyStr + partyRoll + rollBonus + surpriseParty;
-    const enemyTotal = mt.enemyStr + enemyRoll + surpriseEnemy + enemyBonus;
+    const partyTotal = fightTotal(mt.partyStr, partyRoll, rollBonus + surpriseParty);
+    const enemyTotal = fightTotal(mt.enemyStr, enemyRoll, surpriseEnemy + enemyBonus);
     events.push({
       type: "combatRoll",
       party: mt.front.concat(mt.backers).map((i) => CREATURES[roster[i]!.creatureId]!.name).join(" + "),
@@ -551,9 +556,8 @@ export function resolvePlannedRound(state: GameState, plan: BattlePlan): GameEve
         }
       }
     } else if (enemyTotal > partyTotal) {
-      const held = front.filter((m) => shieldHeld.has(m));
-      const mortal = front.filter((m) => !shieldHeld.has(m) && !ringInvincible(m, state));
-      if (mortal.length === 0) events.push(held[0] ? { type: "shieldSaved", creatureId: held[0].creatureId } : { type: "deathPrevented", creatureId: front[0]!.creatureId });
+      const mortal = front.filter((m) => !ringInvincible(m, state));
+      if (mortal.length === 0) events.push({ type: "deathPrevented", creatureId: front[0]!.creatureId });
       else if (mortal.length === 1) { markDied(state, mortal[0]!); events.push({ type: "memberDied", creatureId: mortal[0]!.creatureId }, ...eyeForsakenByDeath(state, mortal[0]!)); }
       else pendingCasualties.push(mortal.map((m) => state.party.indexOf(m)).filter((i) => i >= 0)); // a member who has left the party can no longer be chosen
     }

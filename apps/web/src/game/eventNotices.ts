@@ -120,12 +120,12 @@ function eventNoticesUntagged(events: GameEvent[]): Notice[] {
         // reactionView exactly. A non-certain reaction stays silent — rollView.ts's own single-die
         // overlay already covers it (see the silent group below).
         if (!e.certain) break;
-        // A womanless Unicorn is indifferent (Peter's feedback #13): it cannot join and keeps guarding the treasure.
+        // A womanless Unicorn is indifferent (Peter's feedback #13): it cannot join. The chamber may hold no treasure (GitHub #167).
         if (e.outcome === "indifferent") {
           out.push({
             text: events.some((ev) => ev.type === "pacified")
-              ? "Indifferent again — the Unicorn now ignores you for good and continues to guard the treasure."
-              : "Indifferent — the Unicorn continues to guard the treasure. You may leave by any doorway, or test it again.",
+              ? "The Unicorn is not interested in joining your party. It now ignores you for good."
+              : "The Unicorn is not interested in joining your party - it stands aloof. You may leave by any doorway, or test it again.",
             tone: "neutral",
           });
           break;
@@ -523,9 +523,6 @@ function eventNoticesUntagged(events: GameEvent[]): Notice[] {
       // of a combatRoll for that match; no dice were rolled and neither side was harmed.
       case "spectreDeparts": // the chest Spectre's one round is over (also said in the combat overlay, rollView.ts, when dice were rolled)
         out.push({ text: "The Spectre disappears into the dark.", tone: "good" });
-        break;
-      case "shieldSaved":
-        out.push({ text: `The Magic Shield saves ${name(e.creatureId)} — the blow fails!`, tone: "good" });
         break;
       case "shieldStalemate":
         out.push({ text: `The Magic Shield holds ${e.creatureIds.map(allName).join(", ")} at bay — neither side can land a blow this round.`, tone: "neutral" });

@@ -8,6 +8,7 @@ import { stairMarkerSpot } from '../data/stairPositions';
 import { keyOutsideAlpha } from './tileAlpha';
 import { showsFog, tileReplaced } from './missingTile';
 import { sealedSpaces, sealKey } from './sealing';
+import { shouldDraw } from './frameRate';
 import { MOUSE_MODE_EVENT, ZOOM_SPEED_EVENT, ZOOM_SPEED_VALUE, mouseButtonsFor, readMouseMode, readZoomSpeed } from './mouseMode';
 
 /* ============================================================
@@ -1123,8 +1124,15 @@ const _v0=new THREE.Vector3(), _v1=new THREE.Vector3(); // scratch for billboard
    ============================================================ */
 const clock=new THREE.Clock();
 let rafId;
+// when the view last moved by hand or by damping, and when the scene was last drawn (performance.now ms)
+let movedAt=0, drawnAt=0;
 function animate(){
-  rafId=requestAnimationFrame(animate);const tt=clock.getElapsedTime();
+  rafId=requestAnimationFrame(animate);const tt=clock.getElapsedTime(); // every refresh: anims started between draws take t0 from it
+  const now=performance.now();
+  const busy=goal.active||tokenMove!==null||now-movedAt<250||
+    [spawnAnims,flipAnims,peekGlows,fogFades,despawnAnims,cardAnims].some(a=>a.length>0);
+  if(!shouldDraw(now,drawnAt,busy))return;
+  drawnAt=now;
   if(goal.active){camera.position.lerp(goal.pos,0.085);controls.target.lerp(goal.target,0.085);
     camera.fov+=(goal.fov-camera.fov)*0.085;camera.updateProjectionMatrix();
     if(camera.position.distanceTo(goal.pos)<0.1&&controls.target.distanceTo(goal.target)<0.1){goal.active=false;controls.enabled=true;}}
@@ -1331,6 +1339,7 @@ export async function boot({ mount, engine: eng, tiles: tileMap, deadEnd, sealed
   camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,500);
   controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true; controls.dampingFactor=0.08;
+  controls.addEventListener('change',()=>{movedAt=performance.now();});
   controls.zoomSpeed=1.7; controls.zoomToCursor=true; // snappier wheel zoom, toward the pointer
   controls.minDistance=4; controls.maxDistance=95; controls.maxPolarAngle=Math.PI*0.97;
   applyMouseMode(readMouseMode()); addEventListener(MOUSE_MODE_EVENT,onMouseModeChange);

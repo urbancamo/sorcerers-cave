@@ -654,6 +654,7 @@ select optgroup { color: #1b1b22; background-color: var(--parchment); }
   max-width: 110px;
   text-align: center;
 }
+.scv-dice-sum { max-width: 15em; text-align: center; font-family: var(--ui); font-size: 13px; line-height: 1.35; color: var(--stone-dim); }
 .scv-dice-total {
   font-family: var(--body);
   font-size: 13px;
@@ -2037,7 +2038,9 @@ body.scv-quake .scv-shell { animation: scv-quake-shake 700ms linear 2; }
 .scv-rev { overflow-y: auto; }
 .scv-rev > * { flex: none; }
 .scv-rev > .scv-rev-board { flex: 1 1 auto; min-height: 160px; display: flex; gap: 14px; align-items: stretch; overflow: hidden; }
-.scv-rev-board > .scv-fight-strangers { flex: 1 1 auto; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* No `overscroll-behavior: contain` here or on the front line: neither box usually has anything of its own to scroll, and Chrome then swallows
+   the wheel or touchpad instead of passing it to the board that does (GitHub #166). */
+.scv-rev-board > .scv-fight-strangers { flex: 1 1 auto; min-width: 0; overflow-y: auto; }
 .scv-fight-hd { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
 .scv-fight-sub, .scv-fight-cap, .scv-fight-hint { font-family: var(--ui); font-style: normal; font-size: 15px; color: var(--stone-dim); }
 .scv-fight-cap { font-size: calc(15px - 2pt); } /* the round's "You attack · your dice +0" caption */
@@ -2431,7 +2434,8 @@ button.scv-mod-more { cursor: pointer; font-family: var(--ui); background: trans
 .scv-rev .scv-match-bg{min-width:90px;}
 /* The box is as wide as the cards in it (one slot when empty). Its title is pinned inside the top edge and wraps onto a second line when the box is narrow. */
 .scv-rev .scv-rev-frontline{min-width:170px;padding-top:44px;}
-.scv-rev .scv-rev-frontline > .scv-match-slotlbl{white-space:normal;}   /* the long title wraps; only the short "behind" labels are kept on one line */
+.scv-rev .scv-rev-frontline > .scv-match-slotlbl{white-space:normal;}
+.scv-rev-potential{flex:0 0 100%;order:1;text-align:center;font-family:var(--ui);font-size:12px;line-height:1.3;color:var(--stone-dim);}   /* the long title wraps; only the short "behind" labels are kept on one line */
 /* Responsive: the front line sits beside the pairing rows while they have 600px, and above them when they do not (the board then scrolls). */
 .scv-rev > .scv-rev-board{flex-wrap:wrap;overflow:hidden auto;align-content:flex-start;}
 .scv-rev-board > .scv-fight-strangers{flex:1 1 600px;}
@@ -2455,7 +2459,7 @@ button.scv-mod-more { cursor: pointer; font-family: var(--ui); background: trans
 .scv-rev-board > .scv-fight-strangers{overflow-x:auto;}
 
 /* A big front line wraps onto further rows inside its box instead of running off to the right; the stranger rows keep the rest. */
-.scv-rev .scv-rev-frontline { flex: 0 1 auto; max-width: 46%; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; overflow-y: auto; max-height: 100%; overscroll-behavior: contain; }
+.scv-rev .scv-rev-frontline { flex: 0 1 auto; max-width: 46%; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; overflow-y: auto; max-height: 100%; }
 
 /* Card help: the manual's wording for the card, folded away at the foot of the card panel */
 .scv-help{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-family:var(--body);font-size:13px;line-height:1.45;color:var(--parchment);}

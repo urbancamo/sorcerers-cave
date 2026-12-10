@@ -379,12 +379,6 @@ describe("rollFromEvents: every way the chest's Spectre is fended off for the ro
     expect(rollFromEvents(ev(open, start, combat("tie"), { type: "spectreDeparts" }))?.message).toBe("A Spectre bursts from the chest and attacks! Wizard holds it off. The Spectre disappears into the dark.");
     expect(rollFromEvents(ev(open, start, { type: "deathPrevented", creatureId: 1 }, { type: "spectreDeparts" }))?.message).toMatch(/The Ring saves W-Hero\. The Spectre disappears into the dark\.$/);
   });
-  it("the Magic Shield saving its bearer from a lost round is said, and counts as no loss", () => {
-    const v = rollFromEvents(ev(open, start, combat("enemyWon"), { type: "shieldSaved", creatureId: 1 }, { type: "spectreDeparts" }));
-    expect(v?.message).toBe("A Spectre bursts from the chest and attacks! The Magic Shield saves W-Hero. The Spectre disappears into the dark.");
-    expect(v?.tone).toBe("good");
-    expect(rollFromEvents(ev(combat("enemyWon"), { type: "shieldSaved", creatureId: 1 }))?.message).toBe("Round resolved — 0 foe(s) down, 0 of yours lost.");
-  });
   it("a caster beating it destroys it: no disappearing", () => {
     const v = rollFromEvents(ev(open, start, combat("partyWon"), { type: "strangerKilled", creatureId: 9 }, { type: "fightWon" }));
     expect(v?.message).toBe("A Spectre bursts from the chest and attacks! Wizard overcomes it. The Spectre is destroyed.");
@@ -428,5 +422,23 @@ describe("one action, several rolls", () => {
   it("leaves a single roll alone", () => {
     expect(titles([quarrel])).toEqual(["Quarrel"]);
     expect(rollFromEvents([quarrel])).not.toHaveProperty("next");
+  });
+});
+
+// Peter's step 3: the pop-up shows how each total is made.
+describe("a combat roll's sum", () => {
+  const roll = { type: "combatRoll", party: "Man", enemy: "Ogre", partyRoll: 4, enemyRoll: 2, partyTotal: 12, enemyTotal: 6, result: "partyWon" } as const;
+  it("spells out strength, die and bonuses for each side", () => {
+    const view = rollFromEvents([{ ...roll, partyStrength: 7, enemyStrength: 5, partyMods: [{ label: "Surprise", value: 1 }], enemyMods: [{ label: "Curse", value: -1 }] }])!;
+    expect(view.lanes[0]!.party!.sum).toBe("TES 7 + die 4 + 1 surprise");
+    expect(view.lanes[0]!.enemy.sum).toBe("TES 5 + die 2 − 1 curse");
+  });
+  it("names the Ring, and says a side with no strength gets nothing from its die", () => {
+    const view = rollFromEvents([{ ...roll, partyStrength: 7, enemyStrength: 0, partyMods: [{ label: "The Ring", value: 1 }], enemyMods: [] }])!;
+    expect(view.lanes[0]!.party!.sum).toBe("TES 7 + die 4 + 1 Ring");
+    expect(view.lanes[0]!.enemy.sum).toBe("TES 0: the die adds nothing");
+  });
+  it("leaves a roll without the breakdown (classic fights) showing only its total", () => {
+    expect(rollFromEvents([roll])!.lanes[0]!.party!.sum).toBeUndefined();
   });
 });
