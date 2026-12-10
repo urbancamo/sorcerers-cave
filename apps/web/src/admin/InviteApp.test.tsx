@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-let who: { username: string } | null | undefined;
+let who: { username: string; reset?: boolean } | null | undefined;
 const redeem = vi.fn();
 vi.mock("convex/react", () => ({ useQuery: () => who, useAction: () => redeem }));
 vi.mock("../../convex/_generated/api", () => ({ api: { invites: { check: "check", redeem: "redeem" } } }));
@@ -68,5 +68,18 @@ describe("InviteApp", () => {
     type("a-long-password");
     fireEvent.click(screen.getByRole("button", { name: "Set password" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("invalid or has expired");
+  });
+
+  it("words a reset link as choosing a new password, and says so afterwards even though the link is used up", async () => {
+    who = { username: "pat@example.com", reset: true };
+    redeem.mockImplementation(async () => { who = null; return { username: "pat@example.com" }; });
+    const { rerender } = render(<InviteApp token="t" />);
+    expect(screen.getByRole("heading", { name: "Choose a new password" })).toBeInTheDocument();
+    type("a-long-password");
+    fireEvent.click(screen.getByRole("button", { name: "Set password" }));
+    await waitFor(() => expect(redeem).toHaveBeenCalled());
+    rerender(<InviteApp token="t" />);
+    expect(await screen.findByText(/is changed/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
   });
 });

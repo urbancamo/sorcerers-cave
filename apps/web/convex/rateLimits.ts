@@ -19,6 +19,7 @@ export const RATE_LIMITS = {
   partyNameCheck: { label: "Party names checked", note: "Per player. Each one is a call to Claude.", what: "party names tried", scope: "user", max: 30, windowSec: 3600 },
   bugReportUser: { label: "Bug reports", note: "Per player.", what: "reports", scope: "user", max: 5, windowSec: 3600 },
   bugReportSite: { label: "Bug reports, whole site", note: "All players together: each report opens a public GitHub issue, and anonymous accounts are free.", what: "reports", scope: "site", max: 30, windowSec: 3600 },
+  passwordChange: { label: "Password changes", note: "Per signed-in user, counting wrong current passwords: stops guessing.", what: "attempts", scope: "user", max: 10, windowSec: 3600 },
   uploadUser: { label: "Screenshot uploads", note: "Per player.", what: "uploads", scope: "user", max: 10, windowSec: 3600 },
   uploadSite: { label: "Screenshot uploads, whole site", note: "All players together.", what: "uploads", scope: "site", max: 100, windowSec: 3600 },
 } as const satisfies Record<string, RateDef>;

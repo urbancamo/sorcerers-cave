@@ -2,16 +2,16 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type U = { id: string; username: string; roles: string[]; createdAt: number };
-type P = { id: string; username: string; roles: string[]; createdAt: number; expiresAt: number };
+type P = { id: string; username: string; roles: string[]; createdAt: number; expiresAt: number; reset?: boolean };
 let data: { users: U[]; pending: P[] } | undefined;
-const fns = { create: vi.fn(), setRoles: vi.fn(), remove: vi.fn(), reissue: vi.fn(), removeInvite: vi.fn() };
+const fns = { create: vi.fn(), setRoles: vi.fn(), remove: vi.fn(), reissue: vi.fn(), removeInvite: vi.fn(), resetPassword: vi.fn() };
 
 vi.mock("convex/react", () => ({
   useQuery: () => data,
   useMutation: (ref: string) => fns[ref as keyof typeof fns],
 }));
 vi.mock("../../convex/_generated/api", () => ({
-  api: { adminUsers: { list: "list", create: "create", setRoles: "setRoles", remove: "remove", reissue: "reissue", removeInvite: "removeInvite" } },
+  api: { adminUsers: { list: "list", create: "create", setRoles: "setRoles", remove: "remove", reissue: "reissue", removeInvite: "removeInvite", resetPassword: "resetPassword" } },
 }));
 
 import { UsersTab } from "./UsersTab";
@@ -140,5 +140,33 @@ describe("pending invitations", () => {
     data!.pending = [];
     render(<UsersTab roles={["USER"]} selfId="me" />);
     expect(screen.queryByTestId("pending")).toBeNull();
+  });
+});
+
+describe("reset a password", () => {
+  it("makes a one-time link for that user and says their current password keeps working", async () => {
+    fns.resetPassword.mockResolvedValue({ token: "99999999-2222-4333-8444-555555555555", expiresAt: 1 });
+    render(<UsersTab roles={["USER"]} selfId="me" />);
+    fireEvent.click(within(row("tess")).getByRole("button", { name: "Reset password of tess" }));
+    await waitFor(() => expect(fns.resetPassword).toHaveBeenCalledWith({ userId: "t1" }));
+    const link = (await screen.findByLabelText("Invite link", { selector: "input" })) as HTMLInputElement;
+    expect(link.value).toBe(`${window.location.origin}/invite/99999999-2222-4333-8444-555555555555`);
+    expect(screen.getByText(/a new password/i)).toBeInTheDocument();
+    expect(screen.getByText(/current password keeps working/i)).toBeInTheDocument();
+  });
+
+  it("is not offered on your own row, nor on a SYSTEM user to a USER admin", () => {
+    render(<UsersTab roles={["USER"]} selfId="me" />);
+    expect(within(row("boss")).queryByRole("button", { name: /Reset password/ })).toBeNull();
+    expect(within(row("root")).queryByRole("button", { name: /Reset password/ })).toBeNull();
+  });
+
+  it("marks a pending reset in the waiting list, and its New link stays a reset link", async () => {
+    data!.pending = [{ id: "p2", username: "tess", roles: ["TEST"], createdAt: 0, expiresAt: Date.now() + day, reset: true }];
+    fns.reissue.mockResolvedValue({ token: "88888888-2222-4333-8444-555555555555", expiresAt: 1 });
+    render(<UsersTab roles={["USER"]} selfId="me" />);
+    expect(within(screen.getByTestId("pending")).getByText("password reset")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "New link for tess" }));
+    expect(await screen.findByText(/current password keeps working/i)).toBeInTheDocument();
   });
 });

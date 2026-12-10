@@ -7,6 +7,7 @@ import { UsersTab } from './UsersTab';
 import { SystemTab } from './SystemTab';
 import { NamesTab } from './NamesTab';
 import { StoriesTab } from './stories/StoriesTab';
+import { ChangePassword } from './ChangePassword';
 
 export type Role = 'SYSTEM' | 'USER' | 'ANALYTICS' | 'STORIES' | 'TEST';
 type TabId = Role | 'NAMES';
@@ -47,6 +48,7 @@ export function AdminShell({ roles, username, userId }: { roles: Role[]; usernam
       <header className="scv-admin-bar">
         <h1 className="scv-admin-title">Administration</h1>
         <span className="scv-admin-user">{username}</span>
+        <ChangePassword />
         <button className="scv-ghost" onClick={() => void signOut().then(() => window.location.assign('/'))}>Sign out</button>
       </header>
       <Tabs tabs={visible} value={tab} onChange={setTab} label="Admin sections">{panel(tab, roles, userId)}</Tabs>
