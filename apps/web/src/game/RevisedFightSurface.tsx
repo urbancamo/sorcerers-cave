@@ -433,7 +433,7 @@ export function RevisedFightSurface({ state, dispatch, cards, onMember, inventor
         <h3 className="scv-fight-hd">⚔ Fight · Round {fight.round} <HelpButton topics={["rc-overview", "rc-tags", "rc-roll", "fight-surprise", "fight-armed", "fight-retreat", "tip-armed"]} label="Help with the revised combat" /></h3>
         {fight.round === 1 && fight.surprise !== 0 && (
           <span className={`scv-fight-banner ${fight.surprise === 1 ? "good" : "bad"}`}>
-            {fight.surprise === 1 ? "You took them by surprise — +1 this round" : "The strangers surprised you — +1 on their dice this round"}
+            {fight.surprise === 1 ? "You took them by surprise: +1 this round" : "The strangers surprised you: +1 on their dice this round"}
           </span>
         )}
         {rev.review && <span className="scv-fight-banner" data-testid="rev-review">{rev.attacker === "strangers" ? "The attackers have chosen their targets…" : "The strangers have taken their places"}</span>}
