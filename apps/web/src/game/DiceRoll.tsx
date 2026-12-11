@@ -3,7 +3,7 @@ import { readAutoRoll } from "./autoRoll";
 import { HazardCardPiece } from "./HazardCardPiece";
 import type { CardArt } from "../data/manifest";
 
-export type DieSpec = { value: number; name?: string; total?: number; sum?: string; outcome?: "win" | "lose" | "tie" };
+export type DieSpec = { value: number; name?: string; total?: number; sum?: string; /** the side has no strength, so its die was never rolled */ unrolled?: boolean; outcome?: "win" | "lose" | "tie" };
 /** A reaction lane has only `enemy`; a combat lane has both sides (shown side by side). */
 export type Lane = { party?: DieSpec; enemy: DieSpec };
 
@@ -63,7 +63,7 @@ export function DiceRoll({
   let dieIdx = 0;
   const die = (spec: DieSpec, big: boolean) => {
     const i = dieIdx++;
-    const face = !thrown ? "?" : settled ? spec.value : ((tick + i) % 6) + 1;
+    const face = spec.unrolled ? "" : !thrown ? "?" : settled ? spec.value : ((tick + i) % 6) + 1;
     return (
       <div className="scv-dice-side">
         {spec.name && <span className="scv-dice-name">{spec.name}</span>}
@@ -73,6 +73,7 @@ export function DiceRoll({
             (big ? " big" : "") +
             (settled ? " settled" : "") +
             (!thrown ? " waiting" : "") +
+            (spec.unrolled ? " unrolled" : "") +
             (settled && spec.outcome ? " " + spec.outcome : "")
           }
           data-testid="die"
@@ -80,7 +81,7 @@ export function DiceRoll({
           {face}
         </div>
         {settled && spec.sum && <span className="scv-dice-sum">{spec.sum}</span>}
-        {settled && spec.total !== undefined && <span className="scv-dice-total">= {spec.total}{spec.total === 0 ? " · no score" : ""}</span>}
+        {settled && spec.total !== undefined && <span className="scv-dice-total">= {spec.total}</span>}
       </div>
     );
   };
