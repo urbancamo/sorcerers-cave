@@ -623,7 +623,7 @@ describe("RevisedFightSurface", () => {
     render(<RevisedFightSurface state={s} dispatch={vi.fn()} cards={cards} />);
     const mods = screen.getByTestId("rev-mods-party-0");
     expect(mods).toHaveTextContent("Magic Sword · Man +1");
-    expect(mods).toHaveTextContent("Behind · Priest +2");
+    expect(mods).toHaveTextContent("Behind · Priest 2");
     expect(mods).toHaveTextContent("Magic Staff · Priest +1");
     expect(screen.getByTestId("rev-fight").querySelector(".scv-match-vs .me")).toHaveTextContent("7");   // 3 + 1 for the Man, 2 + 1 behind
   });
@@ -683,7 +683,7 @@ describe("RevisedFightSurface", () => {
     const st: GameState = structuredClone(attacking([OGRE]));
     st.fight!.surprise = -1; st.fight!.round = 1;
     render(<RevisedFightSurface state={st} dispatch={vi.fn()} cards={cards} />);
-    expect(screen.getByText("The strangers surprised you — +1 on their dice this round")).toBeInTheDocument();
+    expect(screen.getByText("The strangers surprised you: +1 on their dice this round")).toBeInTheDocument();
   });
 
   it("labels the badges in an unpaired front line as potential strength", () => {

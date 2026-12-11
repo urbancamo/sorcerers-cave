@@ -430,13 +430,13 @@ describe("a combat roll's sum", () => {
   const roll = { type: "combatRoll", party: "Man", enemy: "Ogre", partyRoll: 4, enemyRoll: 2, partyTotal: 12, enemyTotal: 6, result: "partyWon" } as const;
   it("spells out strength, die and bonuses for each side", () => {
     const view = rollFromEvents([{ ...roll, partyStrength: 7, enemyStrength: 5, partyMods: [{ label: "Surprise", value: 1 }], enemyMods: [{ label: "Curse", value: -1 }] }])!;
-    expect(view.lanes[0]!.party!.sum).toBe("TES 7 + die 4 + 1 surprise");
-    expect(view.lanes[0]!.enemy.sum).toBe("TES 5 + die 2 − 1 curse");
+    expect(view.lanes[0]!.party!.sum).toBe("7 + die 4 + 1 surprise");
+    expect(view.lanes[0]!.enemy.sum).toBe("5 + die 2 − 1 curse");
   });
   it("names the Ring, and says a side with no strength gets nothing from its die", () => {
     const view = rollFromEvents([{ ...roll, partyStrength: 7, enemyStrength: 0, partyMods: [{ label: "The Ring", value: 1 }], enemyMods: [] }])!;
-    expect(view.lanes[0]!.party!.sum).toBe("TES 7 + die 4 + 1 Ring");
-    expect(view.lanes[0]!.enemy.sum).toBe("TES 0: the die adds nothing");
+    expect(view.lanes[0]!.party!.sum).toBe("7 + die 4 + 1 Ring");
+    expect(view.lanes[0]!.enemy.sum).toBe("0: no die roll, no bonus");
   });
   it("leaves a roll without the breakdown (classic fights) showing only its total", () => {
     expect(rollFromEvents([roll])!.lanes[0]!.party!.sum).toBeUndefined();

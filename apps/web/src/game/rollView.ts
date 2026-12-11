@@ -45,9 +45,9 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 /** How a side's total is made: its total effective strength, the die, then each bonus or penalty on the die (Peter's step 3). */
 function sumText(strength: number | undefined, die: number, mods: { label: string; value: number }[] = []): string | undefined {
   if (strength === undefined) return undefined;
-  if (strength <= 0) return "TES 0: the die adds nothing";
+  if (strength <= 0) return "0: no die roll, no bonus";
   const name = (label: string) => label.replace(/^The /, "").replace(/^(Surprise|Curse|Scroll)/, (w) => w.toLowerCase());
-  return [`TES ${strength} + die ${die}`, ...mods.map((m) => `${m.value < 0 ? "−" : "+"} ${Math.abs(m.value)} ${name(m.label)}`)].join(" ");
+  return [`${strength} + die ${die}`, ...mods.map((m) => `${m.value < 0 ? "−" : "+"} ${Math.abs(m.value)} ${name(m.label)}`)].join(" ");
 }
 
 /** Turn a fight round's combat rolls into a party-vs-enemy overlay with both dice side by side. */
@@ -55,8 +55,8 @@ function combatView(events: GameEvent[]): RollView | null {
   const rolls = events.filter((e): e is Extract<GameEvent, { type: "combatRoll" }> => e.type === "combatRoll");
   if (rolls.length === 0) return null;
   const lanes: Lane[] = rolls.map((r) => ({
-    party: { name: r.party, value: r.partyRoll, total: r.partyTotal, sum: sumText(r.partyStrength, r.partyRoll, r.partyMods), outcome: r.result === "partyWon" ? "win" : r.result === "enemyWon" ? "lose" : "tie" },
-    enemy: { name: r.enemy, value: r.enemyRoll, total: r.enemyTotal, sum: sumText(r.enemyStrength, r.enemyRoll, r.enemyMods), outcome: r.result === "enemyWon" ? "win" : r.result === "partyWon" ? "lose" : "tie" },
+    party: { name: r.party, value: r.partyRoll, total: r.partyTotal, sum: sumText(r.partyStrength, r.partyRoll, r.partyMods), unrolled: r.partyStrength !== undefined && r.partyStrength <= 0, outcome: r.result === "partyWon" ? "win" : r.result === "enemyWon" ? "lose" : "tie" },
+    enemy: { name: r.enemy, value: r.enemyRoll, total: r.enemyTotal, sum: sumText(r.enemyStrength, r.enemyRoll, r.enemyMods), unrolled: r.enemyStrength !== undefined && r.enemyStrength <= 0, outcome: r.result === "enemyWon" ? "win" : r.result === "partyWon" ? "lose" : "tie" },
   }));
 
   const over = events.some((e) => e.type === "gameOver");

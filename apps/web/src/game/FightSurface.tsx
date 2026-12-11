@@ -286,7 +286,7 @@ export function FightSurface({ state, dispatch, cards }: { state: GameState; dis
         <h3 className="scv-fight-hd">⚔ Fight · Round {state.fight.round} <HelpButton topics={["fight-overview", "fight-surprise", "fight-pairing", "fight-armed", "fight-retreat", "tip-armed"]} label="Help with fighting" /></h3>
         {state.fight.round === 1 && state.fight.surprise !== 0 && (
           <span className={`scv-fight-banner ${state.fight.surprise === 1 ? "good" : "bad"}`}>
-            {state.fight.surprise === 1 ? "You took them by surprise — +1 this round" : "The strangers surprised you — +1 on their dice this round"}
+            {state.fight.surprise === 1 ? "You took them by surprise: +1 this round" : "The strangers surprised you: +1 on their dice this round"}
           </span>
         )}
       </div>

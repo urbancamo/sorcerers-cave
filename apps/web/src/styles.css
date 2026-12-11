@@ -654,10 +654,11 @@ select optgroup { color: #1b1b22; background-color: var(--parchment); }
   max-width: 110px;
   text-align: center;
 }
-.scv-dice-sum { max-width: 15em; text-align: center; font-family: var(--ui); font-size: 13px; line-height: 1.35; color: var(--stone-dim); }
+.scv-dice-sum { max-width: 15em; text-align: center; font-family: var(--ui); font-size: 16px; line-height: 1.35; color: var(--stone-dim); }
 .scv-dice-total {
-  font-family: var(--body);
-  font-size: 13px;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 700;
   color: var(--parchment);
 }
 .scv-dice-vs {
@@ -698,6 +699,14 @@ select optgroup { color: #1b1b22; background-color: var(--parchment); }
 }
 .scv-die:not(.settled):not(.waiting) {
   animation: scv-tumble 0.18s linear infinite;
+}
+/* A side with no strength never rolled: a blank grey die, no number, no tumble. */
+.scv-die.unrolled {
+  background: #4a4a4a;
+  box-shadow: inset 0 -4px 10px rgba(0, 0, 0, 0.3);
+  opacity: 0.45;
+  animation: none !important;
+  transform: none !important;
 }
 .scv-die.settled {
   transform: scale(1.08);

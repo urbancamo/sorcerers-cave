@@ -476,7 +476,7 @@ export function PvpFightSurface({
         <span className="scv-pvp-round">Round {session.round} · you are the {youSide}</span>
         {session.round === 1 && session.surprise !== 0 && (
           <span className={`scv-fight-banner ${youSide === "attacker" ? "good" : "bad"}`}>
-            {youSide === "attacker" ? "You took them by surprise — +1 this round" : `${attName} surprised you — they get +1 this round`}
+            {youSide === "attacker" ? "You took them by surprise: +1 this round" : `${attName} surprised you: they get +1 this round`}
           </span>
         )}
       </div>
